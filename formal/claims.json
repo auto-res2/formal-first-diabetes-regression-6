@@ -273,7 +273,7 @@
       "id": "C03",
       "parent": "C01",
       "group": "データセットのダウンロード",
-      "explanation": "データセット X をダウンロードする。\n- 変数には、C03 の宣言の値を入れる\n- 共通の補題（L01）と、R04〜R09 が、すべて成り立つ",
+      "explanation": "Efron らの糖尿病データセットをダウンロードする。\n- 定義「データセット X をダウンロードする」に、宣言の値を入れたもの（X は C03、共通の補題の K は C10）\n- 共通の補題（L01）と、R04〜R09 が、すべて成り立つ",
       "definitions": "/-- データセット X をダウンロードする。 -/\nabbrev DownloadsDatasets (X : List Dataset) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R04 artifact ∧\n  R05 artifact downloadedDatasets downloadedFileColumnChecksums ∧\n  R06 X downloadedDatasets ∧\n  R07 X downloadedDatasets ∧\n  R08 X downloadedDatasets ∧\n  R09 X downloadedDatasets",
       "proposition": "abbrev C03 (artifact : Artifact) (verifiedCommit : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  DownloadsDatasets C03.value C10.value artifact verifiedCommit downloadedDatasets\n    downloadedFileColumnChecksums",
       "main": false,
@@ -287,7 +287,11 @@
         "R07",
         "R08",
         "R09"
-      ]
+      ],
+      "word": {
+        "name": "DownloadsDatasets",
+        "sentence": "データセット X をダウンロードする"
+      }
     },
     {
       "id": "R10",
@@ -409,7 +413,7 @@
       "id": "C04",
       "parent": "C01",
       "group": "データセットの読み込み",
-      "explanation": "データセット X を、関数 F で読み込む。\n- 変数には、C04 の宣言の値を入れる\n- 共通の補題（L01）と、R10〜R18 が、すべて成り立つ",
+      "explanation": "Efron らの糖尿病データセットを、numpy.loadtxt（skiprows=1）で読み込む。\n- 定義「データセット X を、関数 F で読み込む」に、宣言の値を入れたもの（X は C03、F は C04、共通の補題の K は C10）\n- 共通の補題（L01）と、R10〜R18 が、すべて成り立つ",
       "definitions": "/-- データセット X を、関数 F で読み込む。 -/\nabbrev LoadsDatasets (X : List Dataset) (F : Load) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (observedLoadCalls : List Call) (loadedFileChecksums : List String)\n    (loadedShapes : List (List ℕ)) (loadedColumnChecksums : List (List String))\n    (observedFeatureColumns : List String) (observedTargetColumn : String)\n    (downloadedDatasets : List Dataset) (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R10 artifact ∧\n  R11 artifact observedLoadCalls loadedFileChecksums loadedShapes loadedColumnChecksums\n    observedFeatureColumns observedTargetColumn ∧\n  R12 F ∧\n  R13 X observedLoadCalls ∧\n  R14 F observedLoadCalls ∧\n  R15 downloadedDatasets loadedFileChecksums ∧\n  R16 downloadedDatasets loadedShapes ∧\n  R17 downloadedFileColumnChecksums loadedColumnChecksums ∧\n  R18 F observedFeatureColumns observedTargetColumn",
       "proposition": "abbrev C04 (artifact : Artifact) (verifiedCommit : String) (observedLoadCalls : List Call)\n    (loadedFileChecksums : List String) (loadedShapes : List (List ℕ))\n    (loadedColumnChecksums : List (List String)) (observedFeatureColumns : List String)\n    (observedTargetColumn : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  LoadsDatasets C03.value C04.value C10.value artifact verifiedCommit observedLoadCalls\n    loadedFileChecksums loadedShapes loadedColumnChecksums observedFeatureColumns\n    observedTargetColumn downloadedDatasets downloadedFileColumnChecksums",
       "main": false,
@@ -426,7 +430,11 @@
         "R16",
         "R17",
         "R18"
-      ]
+      ],
+      "word": {
+        "name": "LoadsDatasets",
+        "sentence": "データセット X を、関数 F で読み込む"
+      }
     },
     {
       "id": "R19",
@@ -602,7 +610,7 @@
       "id": "C05",
       "parent": "C01",
       "group": "データセットの分割",
-      "explanation": "データセット X を、関数 F で分割する。\n- 変数には、C05 の宣言の値を入れる\n- 共通の補題（L01）と、R19〜R31 が、すべて成り立つ",
+      "explanation": "Efron らの糖尿病データセットを、train_test_split（シード 0、テストデータの割合 20%）で分割する。\n- 定義「データセット X を、関数 F で分割する」に、宣言の値を入れたもの（X は C03、F は C05、共通の補題の K は C10）\n- 共通の補題（L01）と、R19〜R31 が、すべて成り立つ",
       "definitions": "/-- データセット X を、関数 F で分割する。 -/\nabbrev SplitsDatasets (X : List Dataset) (F : Split) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (observedSplitCalls : List Call)\n    (splitInputColumnChecksums : List (List String)) (splitInputSampleCount : ℕ)\n    (observedTrainIndex : List ℕ) (observedTestIndex : List ℕ) (observedSplitSeeds : List String)\n    (splitTrainChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) (loadedColumnChecksums : List (List String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R19 artifact ∧\n  R20 artifact observedSplitCalls splitInputColumnChecksums splitInputSampleCount observedTrainIndex\n    observedTestIndex observedSplitSeeds splitTrainChecksums splitTestFeatureChecksums\n    splitTestTargetChecksums ∧\n  R21 F ∧\n  R22 X observedSplitCalls ∧\n  R23 F observedSplitCalls ∧\n  R24 loadedColumnChecksums splitInputColumnChecksums ∧\n  R25 splitInputSampleCount observedTrainIndex observedTestIndex ∧\n  R26 observedTrainIndex observedTestIndex ∧\n  R27 splitInputSampleCount observedTrainIndex observedTestIndex ∧\n  R28 F splitInputSampleCount observedTestIndex ∧\n  R29 ∧\n  R30 F observedSplitSeeds ∧\n  R31 F",
       "proposition": "abbrev C05 (artifact : Artifact) (verifiedCommit : String) (observedSplitCalls : List Call)\n    (splitInputColumnChecksums : List (List String)) (splitInputSampleCount : ℕ)\n    (observedTrainIndex : List ℕ) (observedTestIndex : List ℕ) (observedSplitSeeds : List String)\n    (splitTrainChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) (loadedColumnChecksums : List (List String)) : Prop :=\n  SplitsDatasets C03.value C05.value C10.value artifact verifiedCommit observedSplitCalls\n    splitInputColumnChecksums splitInputSampleCount observedTrainIndex observedTestIndex\n    observedSplitSeeds splitTrainChecksums splitTestFeatureChecksums splitTestTargetChecksums\n    loadedColumnChecksums",
       "main": false,
@@ -623,7 +631,11 @@
         "R29",
         "R30",
         "R31"
-      ]
+      ],
+      "word": {
+        "name": "SplitsDatasets",
+        "sentence": "データセット X を、関数 F で分割する"
+      }
     },
     {
       "id": "R32",
@@ -706,7 +718,7 @@
       "id": "C06",
       "parent": "C01",
       "group": "学習・フィッティング",
-      "explanation": "モデル M を、関数 F で学習する。\n- 変数には、C06 の宣言の値を入れる\n- 共通の補題（L01）と、R32〜R37 が、すべて成り立つ",
+      "explanation": "線形回帰モデルを、LinearRegression.fit（パラメータは既定値）で学習する。\n- 定義「モデル M を、関数 F で学習する」に、宣言の値を入れたもの（F は C06、共通の補題の K は C10）\n- 共通の補題（L01）と、R32〜R37 が、すべて成り立つ",
       "definitions": "/-- モデル M を、関数 F で学習する。 -/\nabbrev FitsModel (F : Fit) (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedFitCalls : List Call) (fitInputChecksums : List String) (fitInputIndex : List ℕ)\n    (fittedModelChecksums : List String) (splitTrainChecksums : List String)\n    (observedTestIndex : List ℕ) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R32 artifact ∧\n  R33 artifact observedFitCalls fitInputChecksums fitInputIndex fittedModelChecksums ∧\n  R34 F ∧\n  R35 F observedFitCalls ∧\n  R36 splitTrainChecksums fitInputChecksums ∧\n  R37 fitInputIndex observedTestIndex",
       "proposition": "abbrev C06 (artifact : Artifact) (verifiedCommit : String) (observedFitCalls : List Call)\n    (fitInputChecksums : List String) (fitInputIndex : List ℕ) (fittedModelChecksums : List String)\n    (splitTrainChecksums : List String) (observedTestIndex : List ℕ) : Prop :=\n  FitsModel C06.value C10.value artifact verifiedCommit observedFitCalls fitInputChecksums\n    fitInputIndex fittedModelChecksums splitTrainChecksums observedTestIndex",
       "main": false,
@@ -720,7 +732,11 @@
         "R35",
         "R36",
         "R37"
-      ]
+      ],
+      "word": {
+        "name": "FitsModel",
+        "sentence": "モデル M を、関数 F で学習する"
+      }
     },
     {
       "id": "R38",
@@ -814,7 +830,7 @@
       "id": "C07",
       "parent": "C01",
       "group": "推論・予測",
-      "explanation": "モデル M で、関数 F を使って推論する。\n- 変数には、C07 の宣言の値を入れる\n- 共通の補題（L01）と、R38〜R44 が、すべて成り立つ",
+      "explanation": "学習した線形回帰モデルで、LinearRegression.predict を使って推論する。\n- 定義「モデル M で、関数 F を使って推論する」に、宣言の値を入れたもの（F は C07、共通の補題の K は C10）\n- 共通の補題（L01）と、R38〜R44 が、すべて成り立つ",
       "definitions": "/-- モデル M で、関数 F を使って推論する。 -/\nabbrev PredictsWithModel (F : Predict) (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedPredictCalls : List Call) (predictModelChecksums : List String)\n    (predictInputChecksums : List String) (predictInputColumnChecksums : List (List String))\n    (predictOutputChecksums : List String) (fittedModelChecksums : List String)\n    (splitTestFeatureChecksums : List String) (splitTestTargetChecksums : List String) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R38 artifact ∧\n  R39 artifact observedPredictCalls predictModelChecksums predictInputChecksums\n    predictInputColumnChecksums predictOutputChecksums ∧\n  R40 F ∧\n  R41 F observedPredictCalls ∧\n  R42 fittedModelChecksums predictModelChecksums ∧\n  R43 splitTestFeatureChecksums predictInputChecksums ∧\n  R44 splitTestTargetChecksums predictInputColumnChecksums",
       "proposition": "abbrev C07 (artifact : Artifact) (verifiedCommit : String) (observedPredictCalls : List Call)\n    (predictModelChecksums : List String) (predictInputChecksums : List String)\n    (predictInputColumnChecksums : List (List String)) (predictOutputChecksums : List String)\n    (fittedModelChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) : Prop :=\n  PredictsWithModel C07.value C10.value artifact verifiedCommit observedPredictCalls\n    predictModelChecksums predictInputChecksums predictInputColumnChecksums predictOutputChecksums\n    fittedModelChecksums splitTestFeatureChecksums splitTestTargetChecksums",
       "main": false,
@@ -829,7 +845,11 @@
         "R42",
         "R43",
         "R44"
-      ]
+      ],
+      "word": {
+        "name": "PredictsWithModel",
+        "sentence": "モデル M で、関数 F を使って推論する"
+      }
     },
     {
       "id": "R45",
@@ -934,7 +954,7 @@
       "id": "C08",
       "parent": "C01",
       "group": "評価指標の計算",
-      "explanation": "評価指標を、関数 F で計算する。\n- 変数には、C08 の宣言の値を入れる\n- 共通の補題（L01）と、R45〜R52 が、すべて成り立つ",
+      "explanation": "MSE を、mean_squared_error で計算する。\n- 定義「評価指標を、関数 F で計算する」に、宣言の値を入れたもの（F は C08、共通の補題の K は C10）\n- 共通の補題（L01）と、R45〜R52 が、すべて成り立つ",
       "definitions": "/-- 評価指標を、関数 F で計算する。 -/\nabbrev ComputesMetric (F : Metric) (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedMetricCalls : List Call) (metricPredictionChecksums : List String)\n    (metricTargetChecksums : List String) (metricTargetSampleCounts : List ℕ)\n    (metricPredictionSampleCounts : List ℕ) (metricReturnedValues : List ℚ) (verifiedTestMse : ℚ)\n    (outputTestMse : ℚ) (predictOutputChecksums : List String)\n    (splitTestTargetChecksums : List String) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R45 artifact ∧\n  R46 artifact observedMetricCalls metricPredictionChecksums metricTargetChecksums\n    metricTargetSampleCounts metricPredictionSampleCounts metricReturnedValues verifiedTestMse\n    outputTestMse ∧\n  R47 F ∧\n  R48 F observedMetricCalls ∧\n  R49 predictOutputChecksums metricPredictionChecksums ∧\n  R50 splitTestTargetChecksums metricTargetChecksums ∧\n  R51 metricTargetSampleCounts metricPredictionSampleCounts ∧\n  R52 metricReturnedValues verifiedTestMse outputTestMse",
       "proposition": "abbrev C08 (artifact : Artifact) (verifiedCommit : String) (observedMetricCalls : List Call)\n    (metricPredictionChecksums : List String) (metricTargetChecksums : List String)\n    (metricTargetSampleCounts : List ℕ) (metricPredictionSampleCounts : List ℕ)\n    (metricReturnedValues : List ℚ) (verifiedTestMse : ℚ) (outputTestMse : ℚ)\n    (predictOutputChecksums : List String) (splitTestTargetChecksums : List String) : Prop :=\n  ComputesMetric C08.value C10.value artifact verifiedCommit observedMetricCalls\n    metricPredictionChecksums metricTargetChecksums metricTargetSampleCounts\n    metricPredictionSampleCounts metricReturnedValues verifiedTestMse outputTestMse\n    predictOutputChecksums splitTestTargetChecksums",
       "main": false,
@@ -950,7 +970,11 @@
         "R50",
         "R51",
         "R52"
-      ]
+      ],
+      "word": {
+        "name": "ComputesMetric",
+        "sentence": "評価指標を、関数 F で計算する"
+      }
     },
     {
       "id": "R53",
@@ -1080,7 +1104,7 @@
       "id": "C09",
       "parent": "C01",
       "group": "ハードウェア・OS",
-      "explanation": "計算環境 E を使用する。\n- 変数には、C09 の宣言の値を入れる\n- 共通の補題（L01）と、R53〜R62 が、すべて成り立つ",
+      "explanation": "Ubuntu 24.04、x86_64、4 コア、メモリ 16 GiB の計算機 1 台を使用する。\n- 定義「計算環境 E を使用する」に、宣言の値を入れたもの（E は C09、共通の補題の K は C10）\n- 共通の補題（L01）と、R53〜R62 が、すべて成り立つ",
       "definitions": "/-- 計算環境 E を使用する。 -/\nabbrev UsesEnvironment (E : HardwareAndOs) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (observedEnvironment : Environment)\n    (configuredParallelism : Parallelism) (sampledUsage : SampledUsage)\n    (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R53 artifact ∧\n  R54 artifact ∧\n  R55 artifact ∧\n  R56 artifact ∧\n  R57 artifact observedEnvironment configuredParallelism sampledUsage finalMaxMemoryMebibytes ∧\n  R58 E observedEnvironment ∧\n  R59 E configuredParallelism ∧\n  R60 sampledUsage configuredParallelism ∧\n  R61 sampledUsage finalMaxMemoryMebibytes ∧\n  R62 E finalMaxMemoryMebibytes",
       "proposition": "abbrev C09 (artifact : Artifact) (verifiedCommit : String) (observedEnvironment : Environment)\n    (configuredParallelism : Parallelism) (sampledUsage : SampledUsage)\n    (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  UsesEnvironment C09.value C10.value artifact verifiedCommit observedEnvironment\n    configuredParallelism sampledUsage finalMaxMemoryMebibytes",
       "main": false,
@@ -1098,7 +1122,11 @@
         "R60",
         "R61",
         "R62"
-      ]
+      ],
+      "word": {
+        "name": "UsesEnvironment",
+        "sentence": "計算環境 E を使用する"
+      }
     },
     {
       "id": "R63",
@@ -1168,7 +1196,7 @@
       "id": "C10",
       "parent": "C01",
       "group": "コード・依存ライブラリ",
-      "explanation": "コードと依存ライブラリ K を使用する。\n- 変数には、C10 の宣言の値を入れる\n- 共通の補題（L01）と、R63〜R67 が、すべて成り立つ",
+      "explanation": "このリポジトリの commit 15143c6 のコードと、版を固定した依存ライブラリを使用する。\n- 定義「コードと依存ライブラリ K を使用する」に、宣言の値を入れたもの（K は C10）\n- 共通の補題（L01）と、R63〜R67 が、すべて成り立つ",
       "definitions": "/-- コードと依存ライブラリ K を使用する。 -/\nabbrev UsesCode (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedLanguage : String) (observedDependencies : List (String × String))\n    (observedSetupCommand : List String) (observedCommand : List String)\n    (observedEnvironmentVariables : List (String × String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R63 artifact ∧\n  R64 artifact ∧\n  R65 artifact observedLanguage observedDependencies observedSetupCommand observedCommand\n    observedEnvironmentVariables ∧\n  R66 K observedLanguage observedDependencies ∧\n  R67 K observedSetupCommand observedCommand observedEnvironmentVariables",
       "proposition": "abbrev C10 (artifact : Artifact) (verifiedCommit : String) (observedLanguage : String)\n    (observedDependencies : List (String × String)) (observedSetupCommand : List String)\n    (observedCommand : List String) (observedEnvironmentVariables : List (String × String)) : Prop :=\n  UsesCode C10.value artifact verifiedCommit observedLanguage observedDependencies\n    observedSetupCommand observedCommand observedEnvironmentVariables",
       "main": false,
@@ -1181,7 +1209,11 @@
         "R65",
         "R66",
         "R67"
-      ]
+      ],
+      "word": {
+        "name": "UsesCode",
+        "sentence": "コードと依存ライブラリ K を使用する"
+      }
     },
     {
       "id": "C01",
