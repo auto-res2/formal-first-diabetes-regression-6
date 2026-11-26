@@ -1,0 +1,1835 @@
+{
+  "instruction": "Efron らの糖尿病データセットに線形回帰モデルを当てはめ，テストデータに対する MSE が 3400 を下回るかを調べる",
+  "main_claim": "C01",
+  "preamble": "/-- 1 回の実行の artifact。GitHub が記録した digest で指す。中身は Lean の外にある。 -/\nstructure Artifact where\n  digest : String\n  deriving DecidableEq\n\n/-- 検証される値は、artifact から読み取った値である（中身の無い記号）。 -/\nopaque ReadFrom {α : Type} (artifact : Artifact) (value : α) : Prop\n\n/-- 実験のプロセスの中で記録された、関数の呼び出し。arguments は、渡された引数（設定値）の名前と値の表記。 -/\nstructure Call where\n  functionName : String\n  arguments : List (String × String)\n  deriving DecidableEq\n\n/-- 関数は、信頼できる（中身の無い記号）。 -/\nopaque FunctionIsTrustworthy (functionName : String) : Prop\n\n/-- 乱数生成器は、指定したアルゴリズムで乱数を生成する（中身の無い記号）。 -/\nopaque RandomGeneratorFollowsAlgorithm (randomGenerator : String) : Prop\n\n/-- agent は、テストデータの中身を閲覧していない（中身の無い記号）。 -/\nopaque AgentDidNotViewTestData : Prop",
+  "declarations": [
+    {
+      "id": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "Efron らの糖尿病データセットを使用する。\n- 配布元の URL からダウンロードする\n- ファイルのチェックサム（SHA-256）、件数（442 件）、列（説明変数 10 個と目的変数）を固定する",
+      "lean": "/-- データセットについて宣言する値。location は、URL またはパス。 -/\nstructure Dataset where\n  name : String\n  location : String\n  checksum : String\n  sampleCount : ℕ\n  columns : List String\n  deriving DecidableEq\n/-- 使用するデータセット。複数ありうるので、一覧にする。 -/\ndef C03.value : List Dataset :=\n  [{ name := \"diabetes\", location := \"https://www4.stat.ncsu.edu/~boos/var.select/diabetes.tab.txt\",\n     checksum := \"4733febee697862c22139cdac87478a300ce0d101593deb07ed6c0f3328a99cd\",\n     sampleCount := 442, columns := [\"AGE\", \"SEX\", \"BMI\", \"BP\", \"S1\", \"S2\", \"S3\", \"S4\", \"S5\", \"S6\", \"Y\"] }]"
+    },
+    {
+      "id": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "numpy.loadtxt を、skiprows=1（1 行目の列名を読み飛ばす）で使用する。\n- 1〜10 列目を説明変数、11 列目を目的変数とする",
+      "lean": "/-- 読み込みについて宣言する値。 -/\nstructure Load where\n  functionName : String\n  arguments : List (String × String)\n  featureColumns : List String\n  targetColumn : String\n  deriving DecidableEq\ndef C04.value : Load :=\n  { functionName := \"numpy.loadtxt\", arguments := [(\"skiprows\", \"1\")],\n    featureColumns := [\"AGE\", \"SEX\", \"BMI\", \"BP\", \"S1\", \"S2\", \"S3\", \"S4\", \"S5\", \"S6\"], targetColumn := \"Y\" }"
+    },
+    {
+      "id": "C05",
+      "group": "データセットの分割",
+      "explanation": "train_test_split を、シード 0（random_state=0）、テストデータの割合 20%（test_size=0.2）で使用する。\n- ほかの引数は渡さない\n- テストデータ以外の行を訓練データとする",
+      "lean": "/-- 分割について宣言する値。testFraction は、テストデータの割合。 -/\nstructure Split where\n  functionName : String\n  arguments : List (String × String)\n  testFraction : ℚ\n  randomGenerator : String\n  seed : String\n  deriving DecidableEq\ndef C05.value : Split :=\n  { functionName := \"sklearn.model_selection.train_test_split\",\n    arguments := [(\"test_size\", \"0.2\"), (\"random_state\", \"0\")],\n    testFraction := 1 / 5, randomGenerator := \"numpy.random.RandomState\", seed := \"0\" }"
+    },
+    {
+      "id": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "LinearRegression.fit を使用する。\n- LinearRegression には引数を渡さない（パラメータは既定値）\n- 訓練データの説明変数と目的変数を渡す",
+      "lean": "/-- 学習について宣言する値。arguments は、引数（設定値）。ここでは、学習するときの LinearRegression のパラメータ。 -/\nstructure Fit where\n  functionName : String\n  arguments : List (String × String)\n  deriving DecidableEq\ndef C06.value : Fit :=\n  { functionName := \"sklearn.linear_model.LinearRegression.fit\",\n    arguments := [(\"copy_X\", \"True\"), (\"fit_intercept\", \"True\"), (\"n_jobs\", \"None\"), (\"positive\", \"False\"), (\"tol\", \"1e-06\")] }"
+    },
+    {
+      "id": "C07",
+      "group": "推論・予測",
+      "explanation": "LinearRegression.predict を使用する。\n- 学習したモデルに、テストデータの説明変数を渡す",
+      "lean": "/-- 推論について宣言する値。 -/\nstructure Predict where\n  functionName : String\n  arguments : List (String × String)\n  deriving DecidableEq\ndef C07.value : Predict := { functionName := \"sklearn.linear_model.LinearRegression.predict\", arguments := [] }"
+    },
+    {
+      "id": "C08",
+      "group": "評価指標の計算",
+      "explanation": "mean_squared_error を使用する。\n- テストデータの目的変数と予測値を渡す。ほかの引数は渡さない",
+      "lean": "/-- 評価指標の計算について宣言する値。 -/\nstructure Metric where\n  functionName : String\n  arguments : List (String × String)\n  deriving DecidableEq\ndef C08.value : Metric := { functionName := \"sklearn.metrics.mean_squared_error\", arguments := [] }"
+    },
+    {
+      "id": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "Ubuntu 24.04、x86_64、4 コア、メモリ 16 GiB の計算機を 1 台使用する。\n- カーネルの版と CPU のデバイス名も固定する\n- 並列数は、スレッド 1、プロセス 1、GPU 0。メモリ使用量の上限は 1024 MiB\n- メモリの容量は、GiB の端数を切り上げて比べる",
+      "lean": "/-- 計算機の OS、CPU、メモリ、GPU、台数。 -/\nstructure Environment where\n  osName : String\n  osVersion : String\n  kernelRelease : String\n  cpuModel : String\n  cpuArchitecture : String\n  physicalCoreCount : ℕ\n  logicalCpuCount : ℕ\n  memoryGibibytes : ℕ\n  gpuNames : List String\n  nodeCount : ℕ\n  deriving DecidableEq\n/-- 並列数。 -/\nstructure Parallelism where\n  threadCount : ℕ\n  processCount : ℕ\n  gpuCount : ℕ\n  deriving DecidableEq\n/-- 実験のプロセスの実行中に測った、最大の値。 -/\nstructure SampledUsage where\n  peakMemoryMebibytes : ℕ\n  peakThreadCount : ℕ\n  peakProcessCount : ℕ\n  peakGpuProcessCount : ℕ\n  deriving DecidableEq\n/-- ハードウェア・OS について宣言する値。 -/\nstructure HardwareAndOs where\n  environment : Environment\n  memoryUsageLimitMebibytes : ℕ\n  parallelism : Parallelism\n  deriving DecidableEq\ndef C09.value : HardwareAndOs :=\n  { environment :=\n      { osName := \"Ubuntu\", osVersion := \"24.04\", kernelRelease := \"7.0.0-1017-azure\",\n        cpuModel := \"AMD EPYC 9V74 80-Core Processor\", cpuArchitecture := \"x86_64\",\n        physicalCoreCount := 2, logicalCpuCount := 4, memoryGibibytes := 16,\n        gpuNames := [], nodeCount := 1 },\n    memoryUsageLimitMebibytes := 1024,\n    parallelism := { threadCount := 1, processCount := 1, gpuCount := 0 } }"
+    },
+    {
+      "id": "C10",
+      "group": "コード・依存ライブラリ",
+      "explanation": "このリポジトリの commit 15143c6923531ca40efd737b392446a6e352f0f7 のコードを使用する（対象の commit）。\n- 実行に関するもの（実験コード、ライブラリの版を固定するファイル、実行の設定、観測の処理）は、すべてこの commit にある\n- 言語は CPython 3.13.3。依存ライブラリの版、実行コマンド、環境変数を固定する",
+      "lean": "/-- コード・依存ライブラリについて宣言する値。commit は、対象の commit。 -/\nstructure Code where\n  commit : String\n  language : String\n  dependencies : List (String × String)\n  setupCommand : List String\n  command : List String\n  environmentVariables : List (String × String)\n  deriving DecidableEq\ndef C10.value : Code :=\n  { commit := \"15143c6923531ca40efd737b392446a6e352f0f7\",\n    language := \"CPython 3.13.3\",\n    dependencies := [(\"cloudpickle\", \"3.1.3\"), (\"joblib\", \"1.6.0\"), (\"numpy\", \"2.3.4\"), (\"scikit-learn\", \"1.7.2\"), (\"scipy\", \"1.18.1\"), (\"threadpoolctl\", \"3.8.0\")],\n    setupCommand := [\"uv\", \"sync\", \"--frozen\", \"--python\", \"3.13.3\"], command := [\".venv/bin/python\", \"src/run_experiment.py\"],\n    environmentVariables := [(\"CUDA_VISIBLE_DEVICES\", \"\"), (\"MKL_NUM_THREADS\", \"1\"), (\"OMP_NUM_THREADS\", \"1\"), (\"OPENBLAS_NUM_THREADS\", \"1\")] }"
+    }
+  ],
+  "lean_order": [
+    "R01",
+    "R02",
+    "R03",
+    "L01",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "C03",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "C04",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24",
+    "R25",
+    "R26",
+    "R27",
+    "R28",
+    "R29",
+    "R30",
+    "R31",
+    "C05",
+    "R32",
+    "R33",
+    "R34",
+    "R35",
+    "R36",
+    "R37",
+    "C06",
+    "R38",
+    "R39",
+    "R40",
+    "R41",
+    "R42",
+    "R43",
+    "R44",
+    "C07",
+    "R45",
+    "R46",
+    "R47",
+    "R48",
+    "R49",
+    "R50",
+    "R51",
+    "R52",
+    "C08",
+    "R53",
+    "R54",
+    "R55",
+    "R56",
+    "R57",
+    "R58",
+    "R59",
+    "R60",
+    "R61",
+    "R62",
+    "C09",
+    "R63",
+    "R64",
+    "R65",
+    "R66",
+    "R67",
+    "C10",
+    "C01"
+  ],
+  "claims": [
+    {
+      "id": "R01",
+      "parent": "L01",
+      "group": "共通の補題",
+      "explanation": "artifact に記録された commit は、workflow ファイルが checkout した commit である。\n- checkout した後に書き換えたファイルがあると、記録される commit に印が付く",
+      "definitions": "/-- artifact に記録された commit は、workflow ファイルが checkout した commit である。（中身の無い記号） -/\nopaque CommitRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R01 (artifact : Artifact) : Prop := CommitRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R02",
+      "parent": "L01",
+      "group": "共通の補題",
+      "explanation": "検証される commit は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R02 (artifact : Artifact) (verifiedCommit : String) : Prop :=\n  ReadFrom artifact verifiedCommit",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R03",
+      "parent": "L01",
+      "group": "共通の補題",
+      "explanation": "対象の commit と、検証される commit が一致する。",
+      "definitions": "",
+      "proposition": "abbrev R03 (declaredCode : Code) (verifiedCommit : String) : Prop :=\n  verifiedCommit = declaredCode.commit",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredCode": "C10.value"
+      }
+    },
+    {
+      "id": "L01",
+      "parent": "C01",
+      "group": "共通の補題",
+      "explanation": "この artifact は、対象の commit から生み出されたものである。\n- R01、R02、R03 が、すべて成り立つ",
+      "definitions": "",
+      "proposition": "abbrev L01 (K : Code) (artifact : Artifact) (verifiedCommit : String) : Prop :=\n  R01 artifact ∧\n  R02 artifact verifiedCommit ∧\n  R03 K verifiedCommit",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "declared": {
+        "K": "C10.value"
+      },
+      "premises": [
+        "R01",
+        "R02",
+        "R03"
+      ]
+    },
+    {
+      "id": "R04",
+      "parent": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "artifact に記録されたダウンロードの値（URL またはパス、ファイルのチェックサム、件数、列）は、実験の前に実際にダウンロードしたファイルのものである（プロセスの外で測る）。",
+      "definitions": "/-- artifact に記録されたダウンロードの値（URL またはパス、ファイルのチェックサム、件数、列）は、実験の前に実際にダウンロードしたファイルのものである（プロセスの外で測る）。（中身の無い記号） -/\nopaque DownloadRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R04 (artifact : Artifact) : Prop := DownloadRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R05",
+      "parent": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R05 (artifact : Artifact) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  ReadFrom artifact downloadedDatasets ∧ ReadFrom artifact downloadedFileColumnChecksums",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R06",
+      "parent": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "（※2）宣言したデータセットの URL またはパスは、すべて、検証される URL またはパスにある。",
+      "definitions": "",
+      "proposition": "abbrev R06 (declaredDatasets downloadedDatasets : List Dataset) : Prop :=\n  ∀ dataset ∈ declaredDatasets, ∃ downloaded ∈ downloadedDatasets,\n    downloaded.name = dataset.name ∧ downloaded.location = dataset.location",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredDatasets": "C03.value"
+      }
+    },
+    {
+      "id": "R07",
+      "parent": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "検証される URL またはパスは、すべて、宣言したデータセットのものである。",
+      "definitions": "",
+      "proposition": "abbrev R07 (declaredDatasets downloadedDatasets : List Dataset) : Prop :=\n  ∀ downloaded ∈ downloadedDatasets, ∃ dataset ∈ declaredDatasets,\n    dataset.name = downloaded.name ∧ dataset.location = downloaded.location",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredDatasets": "C03.value"
+      }
+    },
+    {
+      "id": "R08",
+      "parent": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "検証されるチェックサムは、すべて、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R08 (declaredDatasets downloadedDatasets : List Dataset) : Prop :=\n  ∀ dataset ∈ declaredDatasets, ∃ downloaded ∈ downloadedDatasets,\n    downloaded.name = dataset.name ∧ downloaded.checksum = dataset.checksum",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredDatasets": "C03.value"
+      }
+    },
+    {
+      "id": "R09",
+      "parent": "C03",
+      "group": "データセットのダウンロード",
+      "explanation": "検証される件数と列は、すべて、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R09 (declaredDatasets downloadedDatasets : List Dataset) : Prop :=\n  ∀ dataset ∈ declaredDatasets, ∃ downloaded ∈ downloadedDatasets,\n    downloaded.name = dataset.name ∧ downloaded.sampleCount = dataset.sampleCount ∧ downloaded.columns = dataset.columns",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredDatasets": "C03.value"
+      }
+    },
+    {
+      "id": "C03",
+      "parent": "C01",
+      "group": "データセットのダウンロード",
+      "explanation": "データセット X をダウンロードする。\n- 変数には、C03 の宣言の値を入れる\n- 共通の補題（L01）と、R04〜R09 が、すべて成り立つ",
+      "definitions": "/-- データセット X をダウンロードする。 -/\nabbrev DownloadsDatasets (X : List Dataset) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R04 artifact ∧\n  R05 artifact downloadedDatasets downloadedFileColumnChecksums ∧\n  R06 X downloadedDatasets ∧\n  R07 X downloadedDatasets ∧\n  R08 X downloadedDatasets ∧\n  R09 X downloadedDatasets",
+      "proposition": "abbrev C03 (artifact : Artifact) (verifiedCommit : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  DownloadsDatasets C03.value C10.value artifact verifiedCommit downloadedDatasets\n    downloadedFileColumnChecksums",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09"
+      ]
+    },
+    {
+      "id": "R10",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "artifact に記録された読み込みの値（関数の名前、引数、読み込んだファイルのチェックサム、読み込んだ表の件数、列数、値）は、実際の実験で使われたものである（プロセスの中で記録する）。",
+      "definitions": "/-- artifact に記録された読み込みの値（関数の名前、引数、読み込んだファイルのチェックサム、読み込んだ表の件数、列数、値）は、実際の実験で使われたものである（プロセスの中で記録する）。（中身の無い記号） -/\nopaque LoadRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R10 (artifact : Artifact) : Prop := LoadRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R11",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R11 (artifact : Artifact) (observedLoadCalls : List Call)\n    (loadedFileChecksums : List String) (loadedShapes : List (List ℕ))\n    (loadedColumnChecksums : List (List String)) (observedFeatureColumns : List String)\n    (observedTargetColumn : String) : Prop :=\n  ReadFrom artifact observedLoadCalls ∧ ReadFrom artifact loadedFileChecksums ∧ ReadFrom artifact\n  loadedShapes ∧ ReadFrom artifact loadedColumnChecksums ∧ ReadFrom artifact observedFeatureColumns\n  ∧ ReadFrom artifact observedTargetColumn",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R12",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "宣言した読み込みの関数は、信頼できる。",
+      "definitions": "",
+      "proposition": "abbrev R12 (declaredLoad : Load) : Prop := FunctionIsTrustworthy declaredLoad.functionName",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "declared": {
+        "declaredLoad": "C04.value"
+      },
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R13",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "検証される読み込みの呼び出しの数は、宣言したデータセットの数と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R13 (declaredDatasets : List Dataset) (observedLoadCalls : List Call) : Prop :=\n  observedLoadCalls.length = declaredDatasets.length",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredDatasets": "C03.value"
+      }
+    },
+    {
+      "id": "R14",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "検証される関数の名前と引数は、すべての呼び出しで、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R14 (declaredLoad : Load) (observedLoadCalls : List Call) : Prop :=\n  ∀ call ∈ observedLoadCalls, call = { functionName := declaredLoad.functionName, arguments := declaredLoad.arguments }",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredLoad": "C04.value"
+      }
+    },
+    {
+      "id": "R15",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "検証される、読み込んだファイルのチェックサムは、すべて、検証される、ダウンロードしたファイルのチェックサムと一致する。\n- 逆も見る（ダウンロードしたファイルは、すべて読み込まれている）",
+      "definitions": "",
+      "proposition": "abbrev R15 (downloadedDatasets : List Dataset) (loadedFileChecksums : List String) : Prop :=\n  (∀ checksum ∈ loadedFileChecksums, ∃ downloaded ∈ downloadedDatasets, downloaded.checksum = checksum) ∧\n  (∀ downloaded ∈ downloadedDatasets, downloaded.checksum ∈ loadedFileChecksums)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R16",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "検証される、読み込んだ表の件数と列数は、すべて、検証される、ダウンロードしたファイルの件数と列数と一致する。\n- 逆も見る",
+      "definitions": "",
+      "proposition": "abbrev R16 (downloadedDatasets : List Dataset) (loadedShapes : List (List ℕ)) : Prop :=\n  (∀ shape ∈ loadedShapes, ∃ downloaded ∈ downloadedDatasets, shape = [downloaded.sampleCount, downloaded.columns.length]) ∧\n  (∀ downloaded ∈ downloadedDatasets, [downloaded.sampleCount, downloaded.columns.length] ∈ loadedShapes)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R17",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "検証される、読み込んだ表の値は、すべて、検証される、ダウンロードしたファイルの値と一致する。\n- 列ごとの値のチェックサムで比べる。逆も見る",
+      "definitions": "",
+      "proposition": "abbrev R17 (downloadedFileColumnChecksums loadedColumnChecksums : List (List String)) : Prop :=\n  (∀ columns ∈ loadedColumnChecksums, columns ∈ downloadedFileColumnChecksums) ∧ (∀ columns ∈ downloadedFileColumnChecksums, columns ∈ loadedColumnChecksums)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R18",
+      "parent": "C04",
+      "group": "データセットの読み込み",
+      "explanation": "宣言した説明変数と目的変数の列は、検証される、次の工程に渡された列と一致する。\n- 読み込んだ表のどの列が、次の関数（分割）に説明変数、目的変数として渡されたかで決める",
+      "definitions": "",
+      "proposition": "abbrev R18 (declaredLoad : Load) (observedFeatureColumns : List String) (observedTargetColumn : String) : Prop :=\n  observedFeatureColumns = declaredLoad.featureColumns ∧ observedTargetColumn = declaredLoad.targetColumn",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredLoad": "C04.value"
+      }
+    },
+    {
+      "id": "C04",
+      "parent": "C01",
+      "group": "データセットの読み込み",
+      "explanation": "データセット X を、関数 F で読み込む。\n- 変数には、C04 の宣言の値を入れる\n- 共通の補題（L01）と、R10〜R18 が、すべて成り立つ",
+      "definitions": "/-- データセット X を、関数 F で読み込む。 -/\nabbrev LoadsDatasets (X : List Dataset) (F : Load) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (observedLoadCalls : List Call) (loadedFileChecksums : List String)\n    (loadedShapes : List (List ℕ)) (loadedColumnChecksums : List (List String))\n    (observedFeatureColumns : List String) (observedTargetColumn : String)\n    (downloadedDatasets : List Dataset) (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R10 artifact ∧\n  R11 artifact observedLoadCalls loadedFileChecksums loadedShapes loadedColumnChecksums\n    observedFeatureColumns observedTargetColumn ∧\n  R12 F ∧\n  R13 X observedLoadCalls ∧\n  R14 F observedLoadCalls ∧\n  R15 downloadedDatasets loadedFileChecksums ∧\n  R16 downloadedDatasets loadedShapes ∧\n  R17 downloadedFileColumnChecksums loadedColumnChecksums ∧\n  R18 F observedFeatureColumns observedTargetColumn",
+      "proposition": "abbrev C04 (artifact : Artifact) (verifiedCommit : String) (observedLoadCalls : List Call)\n    (loadedFileChecksums : List String) (loadedShapes : List (List ℕ))\n    (loadedColumnChecksums : List (List String)) (observedFeatureColumns : List String)\n    (observedTargetColumn : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) : Prop :=\n  LoadsDatasets C03.value C04.value C10.value artifact verifiedCommit observedLoadCalls\n    loadedFileChecksums loadedShapes loadedColumnChecksums observedFeatureColumns\n    observedTargetColumn downloadedDatasets downloadedFileColumnChecksums",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ]
+    },
+    {
+      "id": "R19",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "artifact に記録された分割の値（関数の名前、引数、渡されたデータ、返したデータ、渡されたシード）は、実際の実験で使われたものである（プロセスの中で記録する）。",
+      "definitions": "/-- artifact に記録された分割の値（関数の名前、引数、渡されたデータ、返したデータ、渡されたシード）は、実際の実験で使われたものである（プロセスの中で記録する）。（中身の無い記号） -/\nopaque SplitRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R19 (artifact : Artifact) : Prop := SplitRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R20",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R20 (artifact : Artifact) (observedSplitCalls : List Call)\n    (splitInputColumnChecksums : List (List String)) (splitInputSampleCount : ℕ)\n    (observedTrainIndex : List ℕ) (observedTestIndex : List ℕ) (observedSplitSeeds : List String)\n    (splitTrainChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) : Prop :=\n  ReadFrom artifact observedSplitCalls ∧ ReadFrom artifact splitInputColumnChecksums ∧ ReadFrom\n  artifact splitInputSampleCount ∧ ReadFrom artifact observedTrainIndex ∧ ReadFrom artifact\n  observedTestIndex ∧ ReadFrom artifact observedSplitSeeds ∧ ReadFrom artifact splitTrainChecksums\n  ∧ ReadFrom artifact splitTestFeatureChecksums ∧ ReadFrom artifact splitTestTargetChecksums",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R21",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "宣言した分割の関数は、信頼できる。",
+      "definitions": "",
+      "proposition": "abbrev R21 (declaredSplit : Split) : Prop := FunctionIsTrustworthy declaredSplit.functionName",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "declared": {
+        "declaredSplit": "C05.value"
+      },
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R22",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される分割の呼び出しの数は、宣言したデータセットの数と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R22 (declaredDatasets : List Dataset) (observedSplitCalls : List Call) : Prop :=\n  observedSplitCalls.length = declaredDatasets.length",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredDatasets": "C03.value"
+      }
+    },
+    {
+      "id": "R23",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される関数の名前と引数は、すべての呼び出しで、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R23 (declaredSplit : Split) (observedSplitCalls : List Call) : Prop :=\n  ∀ call ∈ observedSplitCalls, call = { functionName := declaredSplit.functionName, arguments := declaredSplit.arguments }",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredSplit": "C05.value"
+      }
+    },
+    {
+      "id": "R24",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される、分割に渡されたデータは、すべて、検証される、前の工程が返したデータと一致する。\n- この研究には前処理が無いので、読み込んだ表の列と、分割に渡された列を、値のチェックサムで比べる",
+      "definitions": "",
+      "proposition": "abbrev R24 (loadedColumnChecksums splitInputColumnChecksums : List (List String)) : Prop :=\n  loadedColumnChecksums ≠ [] ∧\n  ∀ loaded ∈ loadedColumnChecksums, ∃ passed ∈ splitInputColumnChecksums,\n    (∀ column ∈ loaded, column ∈ passed) ∧ (∀ column ∈ passed, column ∈ loaded)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R25",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される、分割が返した行は、すべて、渡された行のどれかと一致する。",
+      "definitions": "",
+      "proposition": "abbrev R25 (splitInputSampleCount : ℕ) (observedTrainIndex observedTestIndex : List ℕ) : Prop :=\n  ∀ index ∈ observedTrainIndex ++ observedTestIndex, index < splitInputSampleCount",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R26",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される、分けたデータの行は、互いに重ならない。",
+      "definitions": "",
+      "proposition": "abbrev R26 (observedTrainIndex observedTestIndex : List ℕ) : Prop :=\n  Disjoint observedTrainIndex.toFinset observedTestIndex.toFinset",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R27",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される、分けたデータの行を合わせると、渡されたデータの全件になる。",
+      "definitions": "",
+      "proposition": "abbrev R27 (splitInputSampleCount : ℕ) (observedTrainIndex observedTestIndex : List ℕ) : Prop :=\n  observedTrainIndex.toFinset ∪ observedTestIndex.toFinset = Finset.range splitInputSampleCount",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R28",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証される、分けたデータの件数は、宣言した割合のとおりである。\n- テストデータの件数は、渡された件数に割合を掛けて、端数を切り上げた数",
+      "definitions": "",
+      "proposition": "abbrev R28 (declaredSplit : Split) (splitInputSampleCount : ℕ) (observedTestIndex : List ℕ) : Prop :=\n  (observedTestIndex.length : ℚ) - 1 < declaredSplit.testFraction * splitInputSampleCount ∧\n  declaredSplit.testFraction * splitInputSampleCount ≤ observedTestIndex.length",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredSplit": "C05.value"
+      }
+    },
+    {
+      "id": "R29",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "agent は、テストデータの中身を閲覧していない。",
+      "definitions": "",
+      "proposition": "abbrev R29 : Prop := AgentDidNotViewTestData",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "Agentのログを検証する（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "unverifiable": "Agent のログを検証する検証器が無い"
+    },
+    {
+      "id": "R30",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "検証されるシードは、すべての呼び出しで、宣言と一致する。\n- 比べるのはシード。乱数生成器の種類は、関数の中で決まり、実験のプロセスの中の記録には現れない",
+      "definitions": "",
+      "proposition": "abbrev R30 (declaredSplit : Split) (observedSplitSeeds : List String) : Prop :=\n  observedSplitSeeds ≠ [] ∧ ∀ seed ∈ observedSplitSeeds, seed = declaredSplit.seed",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredSplit": "C05.value"
+      }
+    },
+    {
+      "id": "R31",
+      "parent": "C05",
+      "group": "データセットの分割",
+      "explanation": "乱数生成器は、指定したアルゴリズムで乱数を生成する。",
+      "definitions": "",
+      "proposition": "abbrev R31 (declaredSplit : Split) : Prop := RandomGeneratorFollowsAlgorithm declaredSplit.randomGenerator",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "declared": {
+        "declaredSplit": "C05.value"
+      },
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "C05",
+      "parent": "C01",
+      "group": "データセットの分割",
+      "explanation": "データセット X を、関数 F で分割する。\n- 変数には、C05 の宣言の値を入れる\n- 共通の補題（L01）と、R19〜R31 が、すべて成り立つ",
+      "definitions": "/-- データセット X を、関数 F で分割する。 -/\nabbrev SplitsDatasets (X : List Dataset) (F : Split) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (observedSplitCalls : List Call)\n    (splitInputColumnChecksums : List (List String)) (splitInputSampleCount : ℕ)\n    (observedTrainIndex : List ℕ) (observedTestIndex : List ℕ) (observedSplitSeeds : List String)\n    (splitTrainChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) (loadedColumnChecksums : List (List String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R19 artifact ∧\n  R20 artifact observedSplitCalls splitInputColumnChecksums splitInputSampleCount observedTrainIndex\n    observedTestIndex observedSplitSeeds splitTrainChecksums splitTestFeatureChecksums\n    splitTestTargetChecksums ∧\n  R21 F ∧\n  R22 X observedSplitCalls ∧\n  R23 F observedSplitCalls ∧\n  R24 loadedColumnChecksums splitInputColumnChecksums ∧\n  R25 splitInputSampleCount observedTrainIndex observedTestIndex ∧\n  R26 observedTrainIndex observedTestIndex ∧\n  R27 splitInputSampleCount observedTrainIndex observedTestIndex ∧\n  R28 F splitInputSampleCount observedTestIndex ∧\n  R29 ∧\n  R30 F observedSplitSeeds ∧\n  R31 F",
+      "proposition": "abbrev C05 (artifact : Artifact) (verifiedCommit : String) (observedSplitCalls : List Call)\n    (splitInputColumnChecksums : List (List String)) (splitInputSampleCount : ℕ)\n    (observedTrainIndex : List ℕ) (observedTestIndex : List ℕ) (observedSplitSeeds : List String)\n    (splitTrainChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) (loadedColumnChecksums : List (List String)) : Prop :=\n  SplitsDatasets C03.value C05.value C10.value artifact verifiedCommit observedSplitCalls\n    splitInputColumnChecksums splitInputSampleCount observedTrainIndex observedTestIndex\n    observedSplitSeeds splitTrainChecksums splitTestFeatureChecksums splitTestTargetChecksums\n    loadedColumnChecksums",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R30",
+        "R31"
+      ]
+    },
+    {
+      "id": "R32",
+      "parent": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "artifact に記録された学習の値（関数の名前、引数（設定値）、渡されたモデル、渡されたデータ）は、実際の実験で使われたものである（プロセスの中で記録する）。",
+      "definitions": "/-- artifact に記録された学習の値（関数の名前、引数（設定値）、渡されたモデル、渡されたデータ）は、実際の実験で使われたものである（プロセスの中で記録する）。（中身の無い記号） -/\nopaque FitRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R32 (artifact : Artifact) : Prop := FitRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R33",
+      "parent": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R33 (artifact : Artifact) (observedFitCalls : List Call) (fitInputChecksums : List String)\n    (fitInputIndex : List ℕ) (fittedModelChecksums : List String) : Prop :=\n  ReadFrom artifact observedFitCalls ∧ ReadFrom artifact fitInputChecksums ∧ ReadFrom artifact\n  fitInputIndex ∧ ReadFrom artifact fittedModelChecksums",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R34",
+      "parent": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "宣言した学習の関数は、信頼できる。",
+      "definitions": "",
+      "proposition": "abbrev R34 (declaredFit : Fit) : Prop := FunctionIsTrustworthy declaredFit.functionName",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "declared": {
+        "declaredFit": "C06.value"
+      },
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R35",
+      "parent": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "検証される関数の名前と引数（設定値）は、すべてのモデル、データセット、試行で、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R35 (declaredFit : Fit) (observedFitCalls : List Call) : Prop :=\n  observedFitCalls ≠ [] ∧\n  ∀ call ∈ observedFitCalls, call = { functionName := declaredFit.functionName, arguments := declaredFit.arguments }",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredFit": "C06.value"
+      }
+    },
+    {
+      "id": "R36",
+      "parent": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "検証される、学習に渡されたデータは、すべて、検証される、分割で得た訓練データと一致する。\n- 説明変数と目的変数の、値のチェックサムで比べる",
+      "definitions": "",
+      "proposition": "abbrev R36 (splitTrainChecksums fitInputChecksums : List String) : Prop :=\n  splitTrainChecksums ≠ [] ∧ fitInputChecksums = splitTrainChecksums",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R37",
+      "parent": "C06",
+      "group": "学習・フィッティング",
+      "explanation": "どのモデル、どの試行でも、検証される、学習に渡されたデータに、テストデータの行は含まれていない。",
+      "definitions": "",
+      "proposition": "abbrev R37 (fitInputIndex observedTestIndex : List ℕ) : Prop :=\n  Disjoint fitInputIndex.toFinset observedTestIndex.toFinset",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "C06",
+      "parent": "C01",
+      "group": "学習・フィッティング",
+      "explanation": "モデル M を、関数 F で学習する。\n- 変数には、C06 の宣言の値を入れる\n- 共通の補題（L01）と、R32〜R37 が、すべて成り立つ",
+      "definitions": "/-- モデル M を、関数 F で学習する。 -/\nabbrev FitsModel (F : Fit) (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedFitCalls : List Call) (fitInputChecksums : List String) (fitInputIndex : List ℕ)\n    (fittedModelChecksums : List String) (splitTrainChecksums : List String)\n    (observedTestIndex : List ℕ) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R32 artifact ∧\n  R33 artifact observedFitCalls fitInputChecksums fitInputIndex fittedModelChecksums ∧\n  R34 F ∧\n  R35 F observedFitCalls ∧\n  R36 splitTrainChecksums fitInputChecksums ∧\n  R37 fitInputIndex observedTestIndex",
+      "proposition": "abbrev C06 (artifact : Artifact) (verifiedCommit : String) (observedFitCalls : List Call)\n    (fitInputChecksums : List String) (fitInputIndex : List ℕ) (fittedModelChecksums : List String)\n    (splitTrainChecksums : List String) (observedTestIndex : List ℕ) : Prop :=\n  FitsModel C06.value C10.value artifact verifiedCommit observedFitCalls fitInputChecksums\n    fitInputIndex fittedModelChecksums splitTrainChecksums observedTestIndex",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R37"
+      ]
+    },
+    {
+      "id": "R38",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "artifact に記録された推論の値（関数の名前、引数（設定値）、渡されたモデル、渡されたデータ、返した予測値）は、実際の実験で使われたものである（プロセスの中で記録する）。",
+      "definitions": "/-- artifact に記録された推論の値（関数の名前、引数（設定値）、渡されたモデル、渡されたデータ、返した予測値）は、実際の実験で使われたものである（プロセスの中で記録する）。（中身の無い記号） -/\nopaque PredictRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R38 (artifact : Artifact) : Prop := PredictRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R39",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R39 (artifact : Artifact) (observedPredictCalls : List Call)\n    (predictModelChecksums : List String) (predictInputChecksums : List String)\n    (predictInputColumnChecksums : List (List String)) (predictOutputChecksums : List String) : Prop :=\n  ReadFrom artifact observedPredictCalls ∧ ReadFrom artifact predictModelChecksums ∧ ReadFrom\n  artifact predictInputChecksums ∧ ReadFrom artifact predictInputColumnChecksums ∧ ReadFrom\n  artifact predictOutputChecksums",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R40",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "宣言した推論の関数は、信頼できる。",
+      "definitions": "",
+      "proposition": "abbrev R40 (declaredPredict : Predict) : Prop := FunctionIsTrustworthy declaredPredict.functionName",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "declared": {
+        "declaredPredict": "C07.value"
+      },
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R41",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "検証される関数の名前と引数（設定値）は、すべてのモデルとデータセットで、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R41 (declaredPredict : Predict) (observedPredictCalls : List Call) : Prop :=\n  observedPredictCalls ≠ [] ∧\n  ∀ call ∈ observedPredictCalls, call = { functionName := declaredPredict.functionName, arguments := declaredPredict.arguments }",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredPredict": "C07.value"
+      }
+    },
+    {
+      "id": "R42",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "検証される、推論に渡されたモデルは、すべて、検証される、学習したモデル（選択した場合は、選ばれたモデル）と一致する。\n- 学習で決まったモデルの属性の、値のチェックサムで比べる。逆も見る",
+      "definitions": "",
+      "proposition": "abbrev R42 (fittedModelChecksums predictModelChecksums : List String) : Prop :=\n  fittedModelChecksums ≠ [] ∧ (∀ model ∈ predictModelChecksums, model ∈ fittedModelChecksums) ∧ (∀ model ∈ fittedModelChecksums, model ∈ predictModelChecksums)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R43",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "検証される、推論に渡されたデータは、すべて、検証される、分割で得たテストデータの説明変数と一致する。\n- 値のチェックサムで比べる。逆も見る",
+      "definitions": "",
+      "proposition": "abbrev R43 (splitTestFeatureChecksums predictInputChecksums : List String) : Prop :=\n  splitTestFeatureChecksums ≠ [] ∧ (∀ features ∈ predictInputChecksums, features ∈ splitTestFeatureChecksums) ∧ (∀ features ∈ splitTestFeatureChecksums, features ∈ predictInputChecksums)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R44",
+      "parent": "C07",
+      "group": "推論・予測",
+      "explanation": "どのモデルでも、検証される、推論に渡されたデータに、テストデータの目的変数は含まれていない。\n- 推論に渡された列ごとの値のチェックサムに、目的変数のチェックサムが無いことを見る",
+      "definitions": "",
+      "proposition": "abbrev R44 (splitTestTargetChecksums : List String) (predictInputColumnChecksums : List (List String)) : Prop :=\n  ∀ target ∈ splitTestTargetChecksums, ∀ columns ∈ predictInputColumnChecksums, target ∉ columns",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "C07",
+      "parent": "C01",
+      "group": "推論・予測",
+      "explanation": "モデル M で、関数 F を使って推論する。\n- 変数には、C07 の宣言の値を入れる\n- 共通の補題（L01）と、R38〜R44 が、すべて成り立つ",
+      "definitions": "/-- モデル M で、関数 F を使って推論する。 -/\nabbrev PredictsWithModel (F : Predict) (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedPredictCalls : List Call) (predictModelChecksums : List String)\n    (predictInputChecksums : List String) (predictInputColumnChecksums : List (List String))\n    (predictOutputChecksums : List String) (fittedModelChecksums : List String)\n    (splitTestFeatureChecksums : List String) (splitTestTargetChecksums : List String) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R38 artifact ∧\n  R39 artifact observedPredictCalls predictModelChecksums predictInputChecksums\n    predictInputColumnChecksums predictOutputChecksums ∧\n  R40 F ∧\n  R41 F observedPredictCalls ∧\n  R42 fittedModelChecksums predictModelChecksums ∧\n  R43 splitTestFeatureChecksums predictInputChecksums ∧\n  R44 splitTestTargetChecksums predictInputColumnChecksums",
+      "proposition": "abbrev C07 (artifact : Artifact) (verifiedCommit : String) (observedPredictCalls : List Call)\n    (predictModelChecksums : List String) (predictInputChecksums : List String)\n    (predictInputColumnChecksums : List (List String)) (predictOutputChecksums : List String)\n    (fittedModelChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) : Prop :=\n  PredictsWithModel C07.value C10.value artifact verifiedCommit observedPredictCalls\n    predictModelChecksums predictInputChecksums predictInputColumnChecksums predictOutputChecksums\n    fittedModelChecksums splitTestFeatureChecksums splitTestTargetChecksums",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R38",
+        "R39",
+        "R40",
+        "R41",
+        "R42",
+        "R43",
+        "R44"
+      ]
+    },
+    {
+      "id": "R45",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "artifact に記録された評価指標の値（関数の名前、引数（設定値）、渡された予測値、渡された目的変数、返した値）は、実際の実験で使われたものである（プロセスの中で記録する）。",
+      "definitions": "/-- artifact に記録された評価指標の値（関数の名前、引数（設定値）、渡された予測値、渡された目的変数、返した値）は、実際の実験で使われたものである（プロセスの中で記録する）。（中身の無い記号） -/\nopaque MetricRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R45 (artifact : Artifact) : Prop := MetricRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R46",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R46 (artifact : Artifact) (observedMetricCalls : List Call)\n    (metricPredictionChecksums : List String) (metricTargetChecksums : List String)\n    (metricTargetSampleCounts : List ℕ) (metricPredictionSampleCounts : List ℕ)\n    (metricReturnedValues : List ℚ) (verifiedTestMse : ℚ) (outputTestMse : ℚ) : Prop :=\n  ReadFrom artifact observedMetricCalls ∧ ReadFrom artifact metricPredictionChecksums ∧ ReadFrom\n  artifact metricTargetChecksums ∧ ReadFrom artifact metricTargetSampleCounts ∧ ReadFrom artifact\n  metricPredictionSampleCounts ∧ ReadFrom artifact metricReturnedValues ∧ ReadFrom artifact\n  verifiedTestMse ∧ ReadFrom artifact outputTestMse",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R47",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "宣言した評価指標の関数は、信頼できる。",
+      "definitions": "",
+      "proposition": "abbrev R47 (declaredMetric : Metric) : Prop := FunctionIsTrustworthy declaredMetric.functionName",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "形式化の忠実性検証（検証器が無い）",
+      "axiom_kind": "unverifiable",
+      "declared": {
+        "declaredMetric": "C08.value"
+      },
+      "unverifiable": "形式化の忠実性検証の検証器が無い"
+    },
+    {
+      "id": "R48",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "検証される関数の名前と引数（設定値）は、すべてのモデルとデータセットで、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R48 (declaredMetric : Metric) (observedMetricCalls : List Call) : Prop :=\n  observedMetricCalls ≠ [] ∧\n  ∀ call ∈ observedMetricCalls, call = { functionName := declaredMetric.functionName, arguments := declaredMetric.arguments }",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredMetric": "C08.value"
+      }
+    },
+    {
+      "id": "R49",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "検証される、評価指標の計算に渡された予測値は、すべて、検証される、推論が返した予測値と一致する。\n- 値のチェックサムで比べる。逆も見る",
+      "definitions": "",
+      "proposition": "abbrev R49 (predictOutputChecksums metricPredictionChecksums : List String) : Prop :=\n  predictOutputChecksums ≠ [] ∧ (∀ prediction ∈ metricPredictionChecksums, prediction ∈ predictOutputChecksums) ∧ (∀ prediction ∈ predictOutputChecksums, prediction ∈ metricPredictionChecksums)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R50",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "検証される、評価指標の計算に渡された目的変数は、すべて、検証される、分割で得たテストデータの目的変数と一致する。\n- 値のチェックサムで比べる。逆も見る",
+      "definitions": "",
+      "proposition": "abbrev R50 (splitTestTargetChecksums metricTargetChecksums : List String) : Prop :=\n  splitTestTargetChecksums ≠ [] ∧ (∀ target ∈ metricTargetChecksums, target ∈ splitTestTargetChecksums) ∧ (∀ target ∈ splitTestTargetChecksums, target ∈ metricTargetChecksums)",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R51",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "どのモデルでも、検証される、渡された予測値と目的変数の行は、対応している。\n- 件数が同じであることを見る。行の並びは、前後の工程との一致から決まる",
+      "definitions": "",
+      "proposition": "abbrev R51 (metricTargetSampleCounts metricPredictionSampleCounts : List ℕ) : Prop :=\n  metricTargetSampleCounts ≠ [] ∧ metricTargetSampleCounts = metricPredictionSampleCounts",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R52",
+      "parent": "C08",
+      "group": "評価指標の計算",
+      "explanation": "評価指標の関数が返した値は、すべて、そのまま artifact に出力されている。\n- 記録された返り値と、実験コードが出力した値を比べる",
+      "definitions": "",
+      "proposition": "abbrev R52 (metricReturnedValues : List ℚ) (verifiedTestMse outputTestMse : ℚ) : Prop :=\n  metricReturnedValues = [verifiedTestMse] ∧ verifiedTestMse = outputTestMse",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "C08",
+      "parent": "C01",
+      "group": "評価指標の計算",
+      "explanation": "評価指標を、関数 F で計算する。\n- 変数には、C08 の宣言の値を入れる\n- 共通の補題（L01）と、R45〜R52 が、すべて成り立つ",
+      "definitions": "/-- 評価指標を、関数 F で計算する。 -/\nabbrev ComputesMetric (F : Metric) (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedMetricCalls : List Call) (metricPredictionChecksums : List String)\n    (metricTargetChecksums : List String) (metricTargetSampleCounts : List ℕ)\n    (metricPredictionSampleCounts : List ℕ) (metricReturnedValues : List ℚ) (verifiedTestMse : ℚ)\n    (outputTestMse : ℚ) (predictOutputChecksums : List String)\n    (splitTestTargetChecksums : List String) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R45 artifact ∧\n  R46 artifact observedMetricCalls metricPredictionChecksums metricTargetChecksums\n    metricTargetSampleCounts metricPredictionSampleCounts metricReturnedValues verifiedTestMse\n    outputTestMse ∧\n  R47 F ∧\n  R48 F observedMetricCalls ∧\n  R49 predictOutputChecksums metricPredictionChecksums ∧\n  R50 splitTestTargetChecksums metricTargetChecksums ∧\n  R51 metricTargetSampleCounts metricPredictionSampleCounts ∧\n  R52 metricReturnedValues verifiedTestMse outputTestMse",
+      "proposition": "abbrev C08 (artifact : Artifact) (verifiedCommit : String) (observedMetricCalls : List Call)\n    (metricPredictionChecksums : List String) (metricTargetChecksums : List String)\n    (metricTargetSampleCounts : List ℕ) (metricPredictionSampleCounts : List ℕ)\n    (metricReturnedValues : List ℚ) (verifiedTestMse : ℚ) (outputTestMse : ℚ)\n    (predictOutputChecksums : List String) (splitTestTargetChecksums : List String) : Prop :=\n  ComputesMetric C08.value C10.value artifact verifiedCommit observedMetricCalls\n    metricPredictionChecksums metricTargetChecksums metricTargetSampleCounts\n    metricPredictionSampleCounts metricReturnedValues verifiedTestMse outputTestMse\n    predictOutputChecksums splitTestTargetChecksums",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R45",
+        "R46",
+        "R47",
+        "R48",
+        "R49",
+        "R50",
+        "R51",
+        "R52"
+      ]
+    },
+    {
+      "id": "R53",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "artifact に記録された計算機の値（OS の名前と版、カーネルの版、CPU と GPU のデバイス名、コア数、スレッド数、メモリの容量、台数）は、実際の実験に使われた計算機のものである（プロセスの外で測る）。",
+      "definitions": "/-- artifact に記録された計算機の値（OS の名前と版、カーネルの版、CPU と GPU のデバイス名、コア数、スレッド数、メモリの容量、台数）は、実際の実験に使われた計算機のものである（プロセスの外で測る）。（中身の無い記号） -/\nopaque MachineRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R53 (artifact : Artifact) : Prop := MachineRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R54",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "artifact に記録された並列数（スレッド数、プロセス数、使う GPU の数）は、実際の実験のプロセスに渡されたものである（起動時に渡す）。",
+      "definitions": "/-- artifact に記録された並列数（スレッド数、プロセス数、使う GPU の数）は、実際の実験のプロセスに渡されたものである（起動時に渡す）。（中身の無い記号） -/\nopaque ParallelismRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R54 (artifact : Artifact) : Prop := ParallelismRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R55",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "artifact に記録された実行中の値（スレッド数、プロセス数、GPU を使うプロセスの数、メモリ使用量）は、実際の実験のプロセスのものである（実行中に測る）。",
+      "definitions": "/-- artifact に記録された実行中の値（スレッド数、プロセス数、GPU を使うプロセスの数、メモリ使用量）は、実際の実験のプロセスのものである（実行中に測る）。（中身の無い記号） -/\nopaque SampledUsageRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R55 (artifact : Artifact) : Prop := SampledUsageRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R56",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "artifact に記録された終了時のメモリ使用量は、実際の実験のプロセスのものである（終了時に測る）。",
+      "definitions": "/-- artifact に記録された終了時のメモリ使用量は、実際の実験のプロセスのものである（終了時に測る）。（中身の無い記号） -/\nopaque FinalMemoryRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R56 (artifact : Artifact) : Prop := FinalMemoryRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R57",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R57 (artifact : Artifact) (observedEnvironment : Environment)\n    (configuredParallelism : Parallelism) (sampledUsage : SampledUsage)\n    (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  ReadFrom artifact observedEnvironment ∧ ReadFrom artifact configuredParallelism ∧ ReadFrom artifact\n  sampledUsage ∧ ReadFrom artifact finalMaxMemoryMebibytes",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R58",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "検証される計算機の値は、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R58 (declaredHardwareAndOs : HardwareAndOs) (observedEnvironment : Environment) : Prop :=\n  observedEnvironment = declaredHardwareAndOs.environment",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredHardwareAndOs": "C09.value"
+      }
+    },
+    {
+      "id": "R59",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "検証される並列数は、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R59 (declaredHardwareAndOs : HardwareAndOs) (configuredParallelism : Parallelism) : Prop :=\n  configuredParallelism = declaredHardwareAndOs.parallelism",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredHardwareAndOs": "C09.value"
+      }
+    },
+    {
+      "id": "R60",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "検証される実行中の値は、検証される並列数を超えない。",
+      "definitions": "",
+      "proposition": "abbrev R60 (sampledUsage : SampledUsage) (configuredParallelism : Parallelism) : Prop :=\n  sampledUsage.peakThreadCount ≤ configuredParallelism.threadCount * configuredParallelism.processCount ∧\n  sampledUsage.peakProcessCount ≤ configuredParallelism.processCount ∧\n  sampledUsage.peakGpuProcessCount ≤ configuredParallelism.gpuCount",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R61",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "検証される実行中のメモリ使用量は、検証される終了時のメモリ使用量を超えない。",
+      "definitions": "",
+      "proposition": "abbrev R61 (sampledUsage : SampledUsage) (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  sampledUsage.peakMemoryMebibytes ≤ finalMaxMemoryMebibytes",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean"
+    },
+    {
+      "id": "R62",
+      "parent": "C09",
+      "group": "ハードウェア・OS",
+      "explanation": "検証される終了時のメモリ使用量は、宣言した上限以下である。",
+      "definitions": "",
+      "proposition": "abbrev R62 (declaredHardwareAndOs : HardwareAndOs) (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  finalMaxMemoryMebibytes ≤ declaredHardwareAndOs.memoryUsageLimitMebibytes",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredHardwareAndOs": "C09.value"
+      }
+    },
+    {
+      "id": "C09",
+      "parent": "C01",
+      "group": "ハードウェア・OS",
+      "explanation": "計算環境 E を使用する。\n- 変数には、C09 の宣言の値を入れる\n- 共通の補題（L01）と、R53〜R62 が、すべて成り立つ",
+      "definitions": "/-- 計算環境 E を使用する。 -/\nabbrev UsesEnvironment (E : HardwareAndOs) (K : Code) (artifact : Artifact)\n    (verifiedCommit : String) (observedEnvironment : Environment)\n    (configuredParallelism : Parallelism) (sampledUsage : SampledUsage)\n    (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R53 artifact ∧\n  R54 artifact ∧\n  R55 artifact ∧\n  R56 artifact ∧\n  R57 artifact observedEnvironment configuredParallelism sampledUsage finalMaxMemoryMebibytes ∧\n  R58 E observedEnvironment ∧\n  R59 E configuredParallelism ∧\n  R60 sampledUsage configuredParallelism ∧\n  R61 sampledUsage finalMaxMemoryMebibytes ∧\n  R62 E finalMaxMemoryMebibytes",
+      "proposition": "abbrev C09 (artifact : Artifact) (verifiedCommit : String) (observedEnvironment : Environment)\n    (configuredParallelism : Parallelism) (sampledUsage : SampledUsage)\n    (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  UsesEnvironment C09.value C10.value artifact verifiedCommit observedEnvironment\n    configuredParallelism sampledUsage finalMaxMemoryMebibytes",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R53",
+        "R54",
+        "R55",
+        "R56",
+        "R57",
+        "R58",
+        "R59",
+        "R60",
+        "R61",
+        "R62"
+      ]
+    },
+    {
+      "id": "R63",
+      "parent": "C10",
+      "group": "コード・依存ライブラリ",
+      "explanation": "artifact に記録された言語と依存ライブラリの値（言語、ランタイムの版、依存ライブラリの名前と版）は、実際の実験に使われたものである（プロセスの外で測る）。",
+      "definitions": "/-- artifact に記録された言語と依存ライブラリの値（言語、ランタイムの版、依存ライブラリの名前と版）は、実際の実験に使われたものである（プロセスの外で測る）。（中身の無い記号） -/\nopaque LanguageAndDependenciesRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R63 (artifact : Artifact) : Prop := LanguageAndDependenciesRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R64",
+      "parent": "C10",
+      "group": "コード・依存ライブラリ",
+      "explanation": "artifact に記録された実行の値（実行コマンド、引数、設定）は、実際の実験のプロセスの起動に使われたものである（起動時に渡す）。",
+      "definitions": "/-- artifact に記録された実行の値（実行コマンド、引数、設定）は、実際の実験のプロセスの起動に使われたものである（起動時に渡す）。（中身の無い記号） -/\nopaque ExecutionRecordIsActual (artifact : Artifact) : Prop",
+      "proposition": "abbrev R64 (artifact : Artifact) : Prop := ExecutionRecordIsActual artifact",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（AIRAS の仕組み）",
+      "axiom_kind": "airas"
+    },
+    {
+      "id": "R65",
+      "parent": "C10",
+      "group": "コード・依存ライブラリ",
+      "explanation": "（※1）検証される値は、artifact から読み取った値である。",
+      "definitions": "",
+      "proposition": "abbrev R65 (artifact : Artifact) (observedLanguage : String)\n    (observedDependencies : List (String × String)) (observedSetupCommand : List String)\n    (observedCommand : List String) (observedEnvironmentVariables : List (String × String)) : Prop :=\n  ReadFrom artifact observedLanguage ∧ ReadFrom artifact observedDependencies ∧ ReadFrom artifact\n  observedSetupCommand ∧ ReadFrom artifact observedCommand ∧ ReadFrom artifact\n  observedEnvironmentVariables",
+      "main": false,
+      "kind": "axiom",
+      "verifier": "公理（artifact からの読み取り）",
+      "axiom_kind": "read"
+    },
+    {
+      "id": "R66",
+      "parent": "C10",
+      "group": "コード・依存ライブラリ",
+      "explanation": "検証される言語と依存ライブラリの値は、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R66 (declaredCode : Code) (observedLanguage : String) (observedDependencies : List (String × String)) : Prop :=\n  observedLanguage = declaredCode.language ∧ observedDependencies = declaredCode.dependencies",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredCode": "C10.value"
+      }
+    },
+    {
+      "id": "R67",
+      "parent": "C10",
+      "group": "コード・依存ライブラリ",
+      "explanation": "検証される実行の値は、宣言と一致する。",
+      "definitions": "",
+      "proposition": "abbrev R67 (declaredCode : Code) (observedSetupCommand observedCommand : List String)\n    (observedEnvironmentVariables : List (String × String)) : Prop :=\n  observedSetupCommand = declaredCode.setupCommand ∧ observedCommand = declaredCode.command ∧\n  observedEnvironmentVariables = declaredCode.environmentVariables",
+      "main": false,
+      "kind": "",
+      "verifier": "Lean",
+      "declared": {
+        "declaredCode": "C10.value"
+      }
+    },
+    {
+      "id": "C10",
+      "parent": "C01",
+      "group": "コード・依存ライブラリ",
+      "explanation": "コードと依存ライブラリ K を使用する。\n- 変数には、C10 の宣言の値を入れる\n- 共通の補題（L01）と、R63〜R67 が、すべて成り立つ",
+      "definitions": "/-- コードと依存ライブラリ K を使用する。 -/\nabbrev UsesCode (K : Code) (artifact : Artifact) (verifiedCommit : String)\n    (observedLanguage : String) (observedDependencies : List (String × String))\n    (observedSetupCommand : List String) (observedCommand : List String)\n    (observedEnvironmentVariables : List (String × String)) : Prop :=\n  L01 K artifact verifiedCommit ∧\n  R63 artifact ∧\n  R64 artifact ∧\n  R65 artifact observedLanguage observedDependencies observedSetupCommand observedCommand\n    observedEnvironmentVariables ∧\n  R66 K observedLanguage observedDependencies ∧\n  R67 K observedSetupCommand observedCommand observedEnvironmentVariables",
+      "proposition": "abbrev C10 (artifact : Artifact) (verifiedCommit : String) (observedLanguage : String)\n    (observedDependencies : List (String × String)) (observedSetupCommand : List String)\n    (observedCommand : List String) (observedEnvironmentVariables : List (String × String)) : Prop :=\n  UsesCode C10.value artifact verifiedCommit observedLanguage observedDependencies\n    observedSetupCommand observedCommand observedEnvironmentVariables",
+      "main": false,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "L01",
+        "R63",
+        "R64",
+        "R65",
+        "R66",
+        "R67"
+      ]
+    },
+    {
+      "id": "C01",
+      "parent": null,
+      "group": "メインの claim",
+      "explanation": "Efron らの糖尿病データセットに線形回帰モデルを当てはめたときの、テストデータに対する MSE は、3400 を下回る。\n- C03、C04、C05、C06、C07、C08、C09、C10 が、すべて成り立つ\n- 検証される MSE（評価指標の関数が返した値）が、3400 を下回る",
+      "definitions": "",
+      "proposition": "abbrev C01 (artifact : Artifact) (verifiedCommit : String) (downloadedDatasets : List Dataset)\n    (downloadedFileColumnChecksums : List (List String)) (observedLoadCalls : List Call)\n    (loadedFileChecksums : List String) (loadedShapes : List (List ℕ))\n    (loadedColumnChecksums : List (List String)) (observedFeatureColumns : List String)\n    (observedTargetColumn : String) (observedSplitCalls : List Call)\n    (splitInputColumnChecksums : List (List String)) (splitInputSampleCount : ℕ)\n    (observedTrainIndex : List ℕ) (observedTestIndex : List ℕ) (observedSplitSeeds : List String)\n    (splitTrainChecksums : List String) (splitTestFeatureChecksums : List String)\n    (splitTestTargetChecksums : List String) (observedFitCalls : List Call)\n    (fitInputChecksums : List String) (fitInputIndex : List ℕ) (fittedModelChecksums : List String)\n    (observedPredictCalls : List Call) (predictModelChecksums : List String)\n    (predictInputChecksums : List String) (predictInputColumnChecksums : List (List String))\n    (predictOutputChecksums : List String) (observedMetricCalls : List Call)\n    (metricPredictionChecksums : List String) (metricTargetChecksums : List String)\n    (metricTargetSampleCounts : List ℕ) (metricPredictionSampleCounts : List ℕ)\n    (metricReturnedValues : List ℚ) (verifiedTestMse : ℚ) (outputTestMse : ℚ)\n    (observedEnvironment : Environment) (configuredParallelism : Parallelism)\n    (sampledUsage : SampledUsage) (finalMaxMemoryMebibytes : ℕ) (observedLanguage : String)\n    (observedDependencies : List (String × String)) (observedSetupCommand : List String)\n    (observedCommand : List String) (observedEnvironmentVariables : List (String × String)) : Prop :=\n  C03 artifact verifiedCommit downloadedDatasets downloadedFileColumnChecksums ∧\n  C04 artifact verifiedCommit observedLoadCalls loadedFileChecksums loadedShapes\n    loadedColumnChecksums observedFeatureColumns observedTargetColumn downloadedDatasets\n    downloadedFileColumnChecksums ∧\n  C05 artifact verifiedCommit observedSplitCalls splitInputColumnChecksums splitInputSampleCount\n    observedTrainIndex observedTestIndex observedSplitSeeds splitTrainChecksums\n    splitTestFeatureChecksums splitTestTargetChecksums loadedColumnChecksums ∧\n  C06 artifact verifiedCommit observedFitCalls fitInputChecksums fitInputIndex fittedModelChecksums\n    splitTrainChecksums observedTestIndex ∧\n  C07 artifact verifiedCommit observedPredictCalls predictModelChecksums predictInputChecksums\n    predictInputColumnChecksums predictOutputChecksums fittedModelChecksums\n    splitTestFeatureChecksums splitTestTargetChecksums ∧\n  C08 artifact verifiedCommit observedMetricCalls metricPredictionChecksums metricTargetChecksums\n    metricTargetSampleCounts metricPredictionSampleCounts metricReturnedValues verifiedTestMse\n    outputTestMse predictOutputChecksums splitTestTargetChecksums ∧\n  C09 artifact verifiedCommit observedEnvironment configuredParallelism sampledUsage\n    finalMaxMemoryMebibytes ∧\n  C10 artifact verifiedCommit observedLanguage observedDependencies observedSetupCommand\n    observedCommand observedEnvironmentVariables ∧\n  verifiedTestMse < 3400",
+      "main": true,
+      "kind": "derived",
+      "verifier": "Lean",
+      "premises": [
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10"
+      ],
+      "comparison": true
+    }
+  ],
+  "variables": {
+    "artifact": {
+      "type": "Artifact",
+      "meaning": "値を読む artifact。GitHub が記録した digest で指す",
+      "verifier": "GitHub",
+      "query": "artifact_digest",
+      "args": {}
+    },
+    "verifiedCommit": {
+      "type": "String",
+      "meaning": "artifact に記録された commit",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "repository_commit.json",
+        "keys": [
+          "commit"
+        ]
+      }
+    },
+    "downloadedDatasets": {
+      "type": "List Dataset",
+      "meaning": "実験の前にダウンロードしたファイルごとの、名前、URL またはパス、チェックサム、件数、列",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "prepared.json"
+      }
+    },
+    "downloadedFileColumnChecksums": {
+      "type": "List (List String)",
+      "meaning": "ダウンロードしたファイルごとの、列ごとの値のチェックサム",
+      "verifier": "GitHub",
+      "query": "prepared_file_column_checksums",
+      "args": {
+        "paths": [
+          "outputs/data/diabetes.tab.txt"
+        ]
+      }
+    },
+    "observedLoadCalls": {
+      "type": "List Call",
+      "meaning": "実験のプロセスの中で記録された、読み込みの関数の呼び出しごとの、関数の名前と引数（設定値）",
+      "verifier": "GitHub",
+      "query": "observed_calls",
+      "args": {
+        "function": "numpy.loadtxt"
+      }
+    },
+    "loadedFileChecksums": {
+      "type": "List String",
+      "meaning": "読み込みの関数が呼ばれた時点での、渡されたファイルのチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "numpy.loadtxt",
+        "paths": [
+          [
+            "files",
+            "fname",
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "loadedShapes": {
+      "type": "List (List ℕ)",
+      "meaning": "読み込みの関数が返した表ごとの、件数と列数",
+      "verifier": "GitHub",
+      "query": "observed_call_lists",
+      "args": {
+        "function": "numpy.loadtxt",
+        "paths": [
+          [
+            "returned",
+            0,
+            "shape"
+          ]
+        ]
+      }
+    },
+    "loadedColumnChecksums": {
+      "type": "List (List String)",
+      "meaning": "読み込みの関数が返した表ごとの、列ごとの値のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_lists",
+      "args": {
+        "function": "numpy.loadtxt",
+        "paths": [
+          [
+            "returned",
+            0,
+            "columnSha256s"
+          ]
+        ]
+      }
+    },
+    "observedFeatureColumns": {
+      "type": "List String",
+      "meaning": "読み込んだ表の列のうち、分割の関数に説明変数として渡された列の名前",
+      "verifier": "GitHub",
+      "query": "observed_column_names",
+      "args": {
+        "loader": "numpy.loadtxt",
+        "consumer": "sklearn.model_selection.train_test_split",
+        "arrays": [
+          "arrays[0]"
+        ]
+      }
+    },
+    "observedTargetColumn": {
+      "type": "String",
+      "meaning": "読み込んだ表の列のうち、分割の関数に目的変数として渡された列の名前",
+      "verifier": "GitHub",
+      "query": "observed_column_names",
+      "args": {
+        "loader": "numpy.loadtxt",
+        "consumer": "sklearn.model_selection.train_test_split",
+        "arrays": [
+          "arrays[1]"
+        ],
+        "single": true
+      }
+    },
+    "observedSplitCalls": {
+      "type": "List Call",
+      "meaning": "実験のプロセスの中で記録された、分割の関数の呼び出しごとの、関数の名前と引数（設定値）",
+      "verifier": "GitHub",
+      "query": "observed_calls",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split"
+      }
+    },
+    "splitInputColumnChecksums": {
+      "type": "List (List String)",
+      "meaning": "分割の関数の呼び出しごとの、渡された説明変数と目的変数の、列ごとの値のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_lists",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split",
+        "paths": [
+          [
+            "arrays",
+            "arrays[0]",
+            "columnSha256s"
+          ],
+          [
+            "arrays",
+            "arrays[1]",
+            "columnSha256s"
+          ]
+        ]
+      }
+    },
+    "splitInputSampleCount": {
+      "type": "ℕ",
+      "meaning": "分割の関数に渡されたデータの件数",
+      "verifier": "GitHub",
+      "query": "observed_only_call_value",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split",
+        "keys": [
+          "arrays",
+          "arrays[0]",
+          "shape",
+          0
+        ]
+      }
+    },
+    "observedTrainIndex": {
+      "type": "List ℕ",
+      "meaning": "分割の関数が返した訓練データの行が、分割に渡された行の何番目か（渡された行に無ければ、渡された件数）",
+      "verifier": "GitHub",
+      "query": "observed_row_indexes",
+      "args": {
+        "source_function": "sklearn.model_selection.train_test_split",
+        "source_arrays": [
+          "arrays[0]",
+          "arrays[1]"
+        ],
+        "target_function": "sklearn.model_selection.train_test_split",
+        "target_returned": [
+          0,
+          2
+        ]
+      }
+    },
+    "observedTestIndex": {
+      "type": "List ℕ",
+      "meaning": "分割の関数が返したテストデータの行が、分割に渡された行の何番目か（渡された行に無ければ、渡された件数）",
+      "verifier": "GitHub",
+      "query": "observed_row_indexes",
+      "args": {
+        "source_function": "sklearn.model_selection.train_test_split",
+        "source_arrays": [
+          "arrays[0]",
+          "arrays[1]"
+        ],
+        "target_function": "sklearn.model_selection.train_test_split",
+        "target_returned": [
+          1,
+          3
+        ]
+      }
+    },
+    "observedSplitSeeds": {
+      "type": "List String",
+      "meaning": "分割の関数の呼び出しごとの、渡されたシード（random_state）",
+      "verifier": "GitHub",
+      "query": "observed_call_settings",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split",
+        "setting": "random_state"
+      }
+    },
+    "splitTrainChecksums": {
+      "type": "List String",
+      "meaning": "分割の関数が返した訓練データの、説明変数と目的変数のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split",
+        "paths": [
+          [
+            "returned",
+            0,
+            "sha256"
+          ],
+          [
+            "returned",
+            2,
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "splitTestFeatureChecksums": {
+      "type": "List String",
+      "meaning": "分割の関数が返したテストデータの、説明変数のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split",
+        "paths": [
+          [
+            "returned",
+            1,
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "splitTestTargetChecksums": {
+      "type": "List String",
+      "meaning": "分割の関数が返したテストデータの、目的変数のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.model_selection.train_test_split",
+        "paths": [
+          [
+            "returned",
+            3,
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "observedFitCalls": {
+      "type": "List Call",
+      "meaning": "実験のプロセスの中で記録された、学習の関数の呼び出しごとの、関数の名前と引数（設定値）",
+      "verifier": "GitHub",
+      "query": "observed_calls",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.fit",
+        "with_model_parameters": true
+      }
+    },
+    "fitInputChecksums": {
+      "type": "List String",
+      "meaning": "学習の関数に渡された、説明変数と目的変数のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.fit",
+        "paths": [
+          [
+            "arrays",
+            "X",
+            "sha256"
+          ],
+          [
+            "arrays",
+            "y",
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "fitInputIndex": {
+      "type": "List ℕ",
+      "meaning": "学習の関数に渡された行が、分割に渡された行の何番目か（渡された行に無ければ、渡された件数）",
+      "verifier": "GitHub",
+      "query": "observed_row_indexes",
+      "args": {
+        "source_function": "sklearn.model_selection.train_test_split",
+        "source_arrays": [
+          "arrays[0]",
+          "arrays[1]"
+        ],
+        "target_function": "sklearn.linear_model.LinearRegression.fit",
+        "target_arrays": [
+          "X",
+          "y"
+        ]
+      }
+    },
+    "fittedModelChecksums": {
+      "type": "List String",
+      "meaning": "学習の関数が終わった時点での、モデルの属性のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.fit",
+        "paths": [
+          [
+            "modelStateAfter"
+          ]
+        ]
+      }
+    },
+    "observedPredictCalls": {
+      "type": "List Call",
+      "meaning": "実験のプロセスの中で記録された、推論の関数の呼び出しごとの、関数の名前と引数（設定値）",
+      "verifier": "GitHub",
+      "query": "observed_calls",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.predict"
+      }
+    },
+    "predictModelChecksums": {
+      "type": "List String",
+      "meaning": "推論の関数が呼ばれた時点での、モデルの属性のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.predict",
+        "paths": [
+          [
+            "modelStateBefore"
+          ]
+        ]
+      }
+    },
+    "predictInputChecksums": {
+      "type": "List String",
+      "meaning": "推論の関数に渡された、説明変数のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.predict",
+        "paths": [
+          [
+            "arrays",
+            "X",
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "predictInputColumnChecksums": {
+      "type": "List (List String)",
+      "meaning": "推論の関数の呼び出しごとの、渡された説明変数の、列ごとの値のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_lists",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.predict",
+        "paths": [
+          [
+            "arrays",
+            "X",
+            "columnSha256s"
+          ]
+        ]
+      }
+    },
+    "predictOutputChecksums": {
+      "type": "List String",
+      "meaning": "推論の関数が返した予測値のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.linear_model.LinearRegression.predict",
+        "paths": [
+          [
+            "returned",
+            0,
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "observedMetricCalls": {
+      "type": "List Call",
+      "meaning": "実験のプロセスの中で記録された、評価指標の関数の呼び出しごとの、関数の名前と引数（設定値）",
+      "verifier": "GitHub",
+      "query": "observed_calls",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error"
+      }
+    },
+    "metricPredictionChecksums": {
+      "type": "List String",
+      "meaning": "評価指標の関数に渡された、予測値のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error",
+        "paths": [
+          [
+            "arrays",
+            "y_pred",
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "metricTargetChecksums": {
+      "type": "List String",
+      "meaning": "評価指標の関数に渡された、目的変数のチェックサム",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error",
+        "paths": [
+          [
+            "arrays",
+            "y_true",
+            "sha256"
+          ]
+        ]
+      }
+    },
+    "metricTargetSampleCounts": {
+      "type": "List ℕ",
+      "meaning": "評価指標の関数に渡された、目的変数の件数",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error",
+        "paths": [
+          [
+            "arrays",
+            "y_true",
+            "shape",
+            0
+          ]
+        ]
+      }
+    },
+    "metricPredictionSampleCounts": {
+      "type": "List ℕ",
+      "meaning": "評価指標の関数に渡された、予測値の件数",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error",
+        "paths": [
+          [
+            "arrays",
+            "y_pred",
+            "shape",
+            0
+          ]
+        ]
+      }
+    },
+    "metricReturnedValues": {
+      "type": "List ℚ",
+      "meaning": "評価指標の関数が返した値",
+      "verifier": "GitHub",
+      "query": "observed_call_values",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error",
+        "paths": [
+          [
+            "returned",
+            "value"
+          ]
+        ]
+      }
+    },
+    "verifiedTestMse": {
+      "type": "ℚ",
+      "meaning": "評価指標の関数が返した、テストデータに対する MSE（呼び出しは 1 回）",
+      "verifier": "GitHub",
+      "query": "observed_only_call_value",
+      "args": {
+        "function": "sklearn.metrics.mean_squared_error",
+        "keys": [
+          "returned",
+          "value"
+        ]
+      }
+    },
+    "outputTestMse": {
+      "type": "ℚ",
+      "meaning": "実験コードが出力した、テストデータに対する MSE",
+      "verifier": "GitHub",
+      "query": "experiment_output",
+      "args": {
+        "key": "testMse"
+      }
+    },
+    "observedEnvironment": {
+      "type": "Environment",
+      "meaning": "実験を実行した計算機の OS、CPU、メモリ、GPU、台数（実験のプロセスの外で測ったもの）",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "environment.json"
+      }
+    },
+    "configuredParallelism": {
+      "type": "Parallelism",
+      "meaning": "実験のプロセスの起動時に渡した並列数",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "usage.json",
+        "keys": [
+          "configured"
+        ]
+      }
+    },
+    "sampledUsage": {
+      "type": "SampledUsage",
+      "meaning": "実験のプロセスの実行中に測った、メモリ使用量、スレッド数、プロセス数、GPU を使うプロセスの数の最大",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "usage.json",
+        "keys": [
+          "sampled"
+        ]
+      }
+    },
+    "finalMaxMemoryMebibytes": {
+      "type": "ℕ",
+      "meaning": "実験のプロセスの終了時に OS が報告した、最大のメモリ使用量（MiB、切り上げ）",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "usage.json",
+        "keys": [
+          "final",
+          "maxMemoryMebibytes"
+        ]
+      }
+    },
+    "observedLanguage": {
+      "type": "String",
+      "meaning": "実験を実行した言語の処理系と版",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "code.json",
+        "keys": [
+          "language"
+        ]
+      }
+    },
+    "observedDependencies": {
+      "type": "List (String × String)",
+      "meaning": "実験を実行した環境に入っていたライブラリの名前と版",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "code.json",
+        "keys": [
+          "dependencies"
+        ]
+      }
+    },
+    "observedSetupCommand": {
+      "type": "List String",
+      "meaning": "実験の前に実行した、環境を作るコマンド",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "code.json",
+        "keys": [
+          "setupCommand"
+        ]
+      }
+    },
+    "observedCommand": {
+      "type": "List String",
+      "meaning": "実行した実験のコマンド",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "code.json",
+        "keys": [
+          "command"
+        ]
+      }
+    },
+    "observedEnvironmentVariables": {
+      "type": "List (String × String)",
+      "meaning": "実験のプロセスに渡した環境変数",
+      "verifier": "GitHub",
+      "query": "artifact_json",
+      "args": {
+        "path": "code.json",
+        "keys": [
+          "environmentVariables"
+        ]
+      }
+    }
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
