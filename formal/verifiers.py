@@ -101,45 +101,61 @@ def artifact_json(repository: str, mode: str, variable: str, path: str, keys: li
     return _at(json.loads(_read(repository, mode, path)), keys)
 
 
-def observed_calls(repository: str, mode: str, variable: str, function: str, with_model_parameters: bool = False) -> list[dict]:
-    """その関数の呼び出しごとの、関数の名前と、渡された引数（設定値）。メソッドでは、モデルのパラメータも設定値に含められる。"""
-    return [{"functionName": call["function"],
-             "arguments": (call.get("modelParameters", []) if with_model_parameters else []) + call["settings"]}
-            for call in _calls(repository, mode, function)]
+def prepared_dataset(repository: str, mode: str, variable: str, name: str) -> dict:
+    """ダウンロードの記録のうち、その名前のデータセットのもの。"""
+    matches = [entry for entry in json.loads(_read(repository, mode, PREPARED_PATH)) if entry["name"] == name]
+    if len(matches) != 1:
+        raise ValueError(f"ダウンロードの記録に、{name} が {len(matches)} 個ある")
+    return matches[0]
 
 
-def observed_call_values(repository: str, mode: str, variable: str, function: str, paths: list[list]) -> list:
-    """その関数の呼び出しごとの、記録の中の値（paths の順）。すべての呼び出しの分を 1 つの並びにする。"""
-    return [_at(call, keys) for call in _calls(repository, mode, function) for keys in paths]
+def file_column_checksums(repository: str, mode: str, variable: str, path: str) -> list[str]:
+    """artifact の中のファイル（1 行目は列の名前）の、列ごとの値の SHA-256。"""
+    rows = [[float(value) for value in line.split()] for line in _read(repository, mode, path).decode().splitlines()[1:] if line.strip()]
+    return [_sha256(list(column)) for column in zip(*rows)]
 
 
-def observed_call_lists(repository: str, mode: str, variable: str, function: str, paths: list[list]) -> list[list]:
-    """その関数の呼び出しごとに、記録の中の並び（paths の順）をつなげたもの。"""
-    return [[item for keys in paths for item in _at(call, keys)] for call in _calls(repository, mode, function)]
+def observed_call(repository: str, mode: str, variable: str, function: str) -> dict:
+    """1 回だけ呼ばれた関数の、関数の名前と、渡された引数（設定値）。"""
+    call = _only_call(repository, mode, function)
+    return {"functionName": call["function"], "arguments": call["settings"]}
 
 
-def observed_only_call_value(repository: str, mode: str, variable: str, function: str, keys: list):
+def observed_model(repository: str, mode: str, variable: str, function: str) -> dict:
+    """1 回だけ呼ばれたメソッドに渡されたモデルの、名前と設定値。名前は、記録したメソッドの名前から、メソッドの部分を除いたもの。"""
+    call = _only_call(repository, mode, function)
+    return {"name": call["function"].rsplit(".", 1)[0], "settings": call["modelParameters"]}
+
+
+def observed_value(repository: str, mode: str, variable: str, function: str, keys: list):
     """1 回だけ呼ばれた関数の、記録の中の値。"""
     return _at(_only_call(repository, mode, function), keys)
 
 
-def observed_call_settings(repository: str, mode: str, variable: str, function: str, setting: str) -> list[str]:
-    """その関数の呼び出しごとの、名前で指定した設定値。"""
-    return [value for call in _calls(repository, mode, function) for name, value in call["settings"] if name == setting]
+def observed_values(repository: str, mode: str, variable: str, function: str, paths: list[list]) -> list:
+    """1 回だけ呼ばれた関数の、記録の中の値（paths の順）。"""
+    call = _only_call(repository, mode, function)
+    return [_at(call, keys) for keys in paths]
 
 
-def prepared_file_column_checksums(repository: str, mode: str, variable: str, paths: list[str]) -> list[list[str]]:
-    """用意したファイル（1 行目は列の名前）ごとの、列ごとの値の SHA-256。"""
-    checksums = []
-    for path in paths:
-        rows = [[float(value) for value in line.split()] for line in _read(repository, mode, path).decode().splitlines()[1:] if line.strip()]
-        checksums.append([_sha256(list(column)) for column in zip(*rows)])
-    return checksums
+def observed_list(repository: str, mode: str, variable: str, function: str, paths: list[list]) -> list:
+    """1 回だけ呼ばれた関数の、記録の中の並び（paths の順）をつなげたもの。"""
+    call = _only_call(repository, mode, function)
+    return [item for keys in paths for item in _at(call, keys)]
 
 
-def observed_column_names(repository: str, mode: str, variable: str, loader: str, consumer: str, arrays: list[str], single: bool = False):
+def observed_setting(repository: str, mode: str, variable: str, function: str, setting: str) -> str:
+    """1 回だけ呼ばれた関数の、名前で指定した設定値。"""
+    values = [value for name, value in _only_call(repository, mode, function)["settings"] if name == setting]
+    if len(values) != 1:
+        raise ValueError(f"{function} の設定値 {setting} が {len(values)} 個ある")
+    return values[0]
+
+
+def observed_column_names(repository: str, mode: str, variable: str, dataset: str, loader: str, consumer: str, arrays: list[str],
+                          single: bool = False):
     """読み込んだ表の列のうち、次の関数に渡された配列の列になっているものの名前。列は、値の SHA-256 で対応させる。"""
-    names = json.loads(_read(repository, mode, PREPARED_PATH))[0]["columns"]
+    names = prepared_dataset(repository, mode, variable, dataset)["columns"]
     loaded = _only_call(repository, mode, loader)["returned"][0]["columnSha256s"]
     if len(set(loaded)) != len(loaded):
         raise ValueError("読み込んだ表に、値がすべて同じ列がある")
@@ -168,5 +184,5 @@ def observed_row_indexes(repository: str, mode: str, variable: str, source_funct
 
 
 QUERIES = {"GitHub": {f.__name__: f for f in (
-    artifact_digest, experiment_output, artifact_json, observed_calls, observed_call_values, observed_call_lists, observed_only_call_value,
-    observed_call_settings, prepared_file_column_checksums, observed_column_names, observed_row_indexes)}}
+    artifact_digest, experiment_output, artifact_json, prepared_dataset, file_column_checksums, observed_call, observed_model,
+    observed_value, observed_values, observed_list, observed_setting, observed_column_names, observed_row_indexes)}}

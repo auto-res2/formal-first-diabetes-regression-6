@@ -69,7 +69,7 @@ def load_schema() -> dict:
         claim.pop("result", None)
         signature = re.match(rf"abbrev {claim['id']}\b(.*?) : Prop :=", claim["proposition"], re.S).group(1)
         claim["arguments"] = [{"name": name, "type": binder_type} for name, binder_type in _binders(signature)]
-        unknown = [a["name"] for a in claim["arguments"] if a["name"] not in record["variables"] and a["name"] not in claim.get("declared", {})]
+        unknown = [a["name"] for a in claim["arguments"] if a["name"] not in record["variables"] and a["name"] not in _given(claim)]
         if unknown:
             raise ValueError(f"{claim['id']}: 値の取り方が claims.json に無い: {unknown}")
     for variable in record["variables"].values():
@@ -117,10 +117,19 @@ def write_values(record: dict) -> None:
     (LEAN / "Values.lean").write_text("\n".join(lines + ["end Values", ""]), encoding="utf-8")
 
 
+def _given(claim: dict) -> dict:
+    """引数に入れるもの。declared は宣言の値（C03.value など）、received は前の工程で検証される値の名前。"""
+    return claim.get("declared", {}) | claim.get("received", {})
+
+
+def _needed(claim: dict) -> set[str]:
+    """claim が使う、検証される値の名前。"""
+    return {a["name"] for a in claim["arguments"]} - set(_given(claim)) | set(claim.get("received", {}).values())
+
+
 def _statement(claim: dict) -> str:
-    # 宣言の値を受け取る引数には、declared に書いた宣言の値（C03.value など）を入れる
-    declared = claim.get("declared", {})
-    return " ".join([claim["id"]] + [declared.get(argument["name"], argument["name"]) for argument in claim["arguments"]])
+    given = _given(claim)
+    return " ".join([claim["id"]] + [given.get(argument["name"], argument["name"]) for argument in claim["arguments"]])
 
 
 def _proof(claim: dict) -> str:
@@ -133,7 +142,7 @@ def candidates(record: dict, available: set[str]) -> list[str]:
     axioms, leaves, derived = [], [], {}
     for claim in record["claims"]:
         name, statement = claim["id"], _statement(claim)
-        if not {a["name"] for a in claim["arguments"]} - set(claim.get("declared", {})) <= available:
+        if not _needed(claim) <= available:
             continue
         if claim["kind"] == "axiom":
             # 公理は、検証される値に対してだけ宣言する
@@ -181,7 +190,7 @@ def judge(record: dict, axioms: dict, errors: dict[str, str]) -> dict[str, dict]
 
     for claim in record["claims"]:
         name = claim["id"]
-        lacking = sorted({a["name"] for a in claim["arguments"]} & set(errors))
+        lacking = sorted(_needed(claim) & set(errors))
         if lacking:
             results[name] = {"status": "unverified", "reason": "値が取れない: " + "、".join(f"{n}（{errors[n]}）" for n in lacking)}
         elif claim["kind"] == "axiom":
