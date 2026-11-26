@@ -141,7 +141,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R01_axiom"
+      }
     },
     {
       "id": "R02",
@@ -153,7 +158,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R02_axiom"
+      }
     },
     {
       "id": "R03",
@@ -167,6 +177,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredCode": "C10.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -186,7 +201,15 @@
         "R01",
         "R02",
         "R03"
-      ]
+      ],
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom"
+        ]
+      }
     },
     {
       "id": "R04",
@@ -202,7 +225,12 @@
       "declared": {
         "declaredDataset": "C03.value"
       },
-      "unverifiable": "文献が示すファイルを特定する検証器が無い"
+      "unverifiable": "文献が示すファイルを特定する検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R04_axiom"
+      }
     },
     {
       "id": "R05",
@@ -214,7 +242,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R05_axiom"
+      }
     },
     {
       "id": "R06",
@@ -226,7 +259,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R06_axiom"
+      }
     },
     {
       "id": "R07",
@@ -240,6 +278,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredDataset": "C03.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -254,6 +297,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredDataset": "C03.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -268,6 +316,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredDataset": "C03.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -296,6 +349,17 @@
           "X": "C03.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R04_axiom",
+          "R05_axiom",
+          "R06_axiom"
+        ]
       }
     },
     {
@@ -309,7 +373,12 @@
       "kind": "axiom",
       "verifier": "形式化の忠実性検証（検証器が無い）",
       "axiom_kind": "unverifiable",
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R10_axiom"
+      }
     },
     {
       "id": "R11",
@@ -321,7 +390,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R11_axiom"
+      }
     },
     {
       "id": "R12",
@@ -337,7 +411,12 @@
       "declared": {
         "declaredLoad": "C04.value"
       },
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R12_axiom"
+      }
     },
     {
       "id": "R13",
@@ -351,6 +430,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredLoad": "C04.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -365,6 +449,11 @@
       "verifier": "Lean",
       "received": {
         "receivedDataset": "downloaded"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -379,6 +468,11 @@
       "verifier": "Lean",
       "received": {
         "receivedDataset": "downloaded"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -390,7 +484,12 @@
       "proposition": "abbrev R16 (downloadedFileColumnChecksums loadedColumnChecksums : List String) : Prop :=\n  loadedColumnChecksums = downloadedFileColumnChecksums",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R17",
@@ -404,6 +503,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredLoad": "C04.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -435,6 +539,17 @@
           "F": "C04.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R10_axiom",
+          "R11_axiom",
+          "R12_axiom"
+        ]
       }
     },
     {
@@ -448,7 +563,12 @@
       "kind": "axiom",
       "verifier": "形式化の忠実性検証（検証器が無い）",
       "axiom_kind": "unverifiable",
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R18_axiom"
+      }
     },
     {
       "id": "R19",
@@ -460,7 +580,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R19_axiom"
+      }
     },
     {
       "id": "R20",
@@ -476,7 +601,12 @@
       "declared": {
         "declaredSplit": "C05.value"
       },
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R20_axiom"
+      }
     },
     {
       "id": "R21",
@@ -490,6 +620,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredSplit": "C05.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -504,6 +639,11 @@
       "verifier": "Lean",
       "received": {
         "receivedColumns": "loadedColumnChecksums"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -515,7 +655,12 @@
       "proposition": "abbrev R23 (splitInputSampleCount : ℕ) (observedTrainIndex observedTestIndex : List ℕ) : Prop :=\n  ∀ index ∈ observedTrainIndex ++ observedTestIndex, index < splitInputSampleCount",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R24",
@@ -526,7 +671,12 @@
       "proposition": "abbrev R24 (observedTrainIndex observedTestIndex : List ℕ) : Prop :=\n  Disjoint observedTrainIndex.toFinset observedTestIndex.toFinset",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R25",
@@ -537,7 +687,12 @@
       "proposition": "abbrev R25 (splitInputSampleCount : ℕ) (observedTrainIndex observedTestIndex : List ℕ) : Prop :=\n  observedTrainIndex.toFinset ∪ observedTestIndex.toFinset = Finset.range splitInputSampleCount",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R26",
@@ -551,6 +706,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredSplit": "C05.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -564,7 +724,12 @@
       "kind": "axiom",
       "verifier": "Agentのログを検証する（検証器が無い）",
       "axiom_kind": "unverifiable",
-      "unverifiable": "Agent のログを検証する検証器が無い"
+      "unverifiable": "Agent のログを検証する検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R27_axiom"
+      }
     },
     {
       "id": "R28",
@@ -578,6 +743,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredSplit": "C05.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -594,7 +764,12 @@
       "declared": {
         "declaredSplit": "C05.value"
       },
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R29_axiom"
+      }
     },
     {
       "id": "C05",
@@ -629,6 +804,19 @@
           "F": "C05.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R18_axiom",
+          "R19_axiom",
+          "R20_axiom",
+          "R27_axiom",
+          "R29_axiom"
+        ]
       }
     },
     {
@@ -642,7 +830,12 @@
       "kind": "axiom",
       "verifier": "形式化の忠実性検証（検証器が無い）",
       "axiom_kind": "unverifiable",
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R30_axiom"
+      }
     },
     {
       "id": "R31",
@@ -654,7 +847,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R31_axiom"
+      }
     },
     {
       "id": "R32",
@@ -670,7 +868,12 @@
       "declared": {
         "declaredFit": "C06.value"
       },
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R32_axiom"
+      }
     },
     {
       "id": "R33",
@@ -684,6 +887,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredFit": "C06.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -698,6 +906,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredModel": "C06.model"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -712,6 +925,11 @@
       "verifier": "Lean",
       "received": {
         "receivedData": "splitTrainChecksums"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -723,7 +941,12 @@
       "proposition": "abbrev R36 (fitInputIndex observedTestIndex : List ℕ) : Prop :=\n  Disjoint fitInputIndex.toFinset observedTestIndex.toFinset",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "C06",
@@ -754,6 +977,17 @@
           "F": "C06.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R30_axiom",
+          "R31_axiom",
+          "R32_axiom"
+        ]
       }
     },
     {
@@ -767,7 +1001,12 @@
       "kind": "axiom",
       "verifier": "形式化の忠実性検証（検証器が無い）",
       "axiom_kind": "unverifiable",
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R37_axiom"
+      }
     },
     {
       "id": "R38",
@@ -779,7 +1018,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R38_axiom"
+      }
     },
     {
       "id": "R39",
@@ -795,7 +1039,12 @@
       "declared": {
         "declaredPredict": "C07.value"
       },
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R39_axiom"
+      }
     },
     {
       "id": "R40",
@@ -809,6 +1058,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredPredict": "C07.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -823,6 +1077,11 @@
       "verifier": "Lean",
       "received": {
         "receivedModel": "fittedModelChecksum"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -837,6 +1096,11 @@
       "verifier": "Lean",
       "received": {
         "receivedData": "splitTestFeatureChecksum"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -848,7 +1112,12 @@
       "proposition": "abbrev R43 (splitTestTargetChecksum : String) (predictInputColumnChecksums : List String) : Prop :=\n  splitTestTargetChecksum ∉ predictInputColumnChecksums",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "C07",
@@ -879,6 +1148,17 @@
           "F": "C07.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R37_axiom",
+          "R38_axiom",
+          "R39_axiom"
+        ]
       }
     },
     {
@@ -892,7 +1172,12 @@
       "kind": "axiom",
       "verifier": "形式化の忠実性検証（検証器が無い）",
       "axiom_kind": "unverifiable",
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R44_axiom"
+      }
     },
     {
       "id": "R45",
@@ -904,7 +1189,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R45_axiom"
+      }
     },
     {
       "id": "R46",
@@ -920,7 +1210,12 @@
       "declared": {
         "declaredMetric": "C08.value"
       },
-      "unverifiable": "形式化の忠実性検証の検証器が無い"
+      "unverifiable": "形式化の忠実性検証の検証器が無い",
+      "result": {
+        "status": "unverifiable",
+        "axiom_kind": "unverifiable",
+        "axiom": "R46_axiom"
+      }
     },
     {
       "id": "R47",
@@ -934,6 +1229,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredMetric": "C08.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -948,6 +1248,11 @@
       "verifier": "Lean",
       "received": {
         "receivedPrediction": "predictOutputChecksum"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -962,6 +1267,11 @@
       "verifier": "Lean",
       "received": {
         "receivedTarget": "splitTestTargetChecksum"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -973,7 +1283,12 @@
       "proposition": "abbrev R50 (metricTargetSampleCount metricPredictionSampleCount : ℕ) : Prop :=\n  metricTargetSampleCount = metricPredictionSampleCount",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R51",
@@ -984,7 +1299,12 @@
       "proposition": "abbrev R51 (verifiedTestMse outputTestMse : ℚ) : Prop :=\n  verifiedTestMse = outputTestMse",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "C08",
@@ -1016,6 +1336,17 @@
           "F": "C08.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R44_axiom",
+          "R45_axiom",
+          "R46_axiom"
+        ]
       }
     },
     {
@@ -1028,7 +1359,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R52_axiom"
+      }
     },
     {
       "id": "R53",
@@ -1040,7 +1376,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R53_axiom"
+      }
     },
     {
       "id": "R54",
@@ -1052,7 +1393,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R54_axiom"
+      }
     },
     {
       "id": "R55",
@@ -1064,7 +1410,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R55_axiom"
+      }
     },
     {
       "id": "R56",
@@ -1076,7 +1427,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R56_axiom"
+      }
     },
     {
       "id": "R57",
@@ -1090,6 +1446,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredHardwareAndOs": "C09.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -1104,6 +1465,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredHardwareAndOs": "C09.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -1115,7 +1481,12 @@
       "proposition": "abbrev R59 (sampledUsage : SampledUsage) (configuredParallelism : Parallelism) : Prop :=\n  sampledUsage.peakThreadCount ≤ configuredParallelism.threadCount * configuredParallelism.processCount ∧\n  sampledUsage.peakProcessCount ≤ configuredParallelism.processCount ∧\n  sampledUsage.peakGpuProcessCount ≤ configuredParallelism.gpuCount",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R60",
@@ -1126,7 +1497,12 @@
       "proposition": "abbrev R60 (sampledUsage : SampledUsage) (finalMaxMemoryMebibytes : ℕ) : Prop :=\n  sampledUsage.peakMemoryMebibytes ≤ finalMaxMemoryMebibytes",
       "main": false,
       "kind": "",
-      "verifier": "Lean"
+      "verifier": "Lean",
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
+      }
     },
     {
       "id": "R61",
@@ -1140,6 +1516,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredHardwareAndOs": "C09.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -1172,6 +1553,19 @@
           "E": "C09.value",
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R52_axiom",
+          "R53_axiom",
+          "R54_axiom",
+          "R55_axiom",
+          "R56_axiom"
+        ]
       }
     },
     {
@@ -1184,7 +1578,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R62_axiom"
+      }
     },
     {
       "id": "R63",
@@ -1196,7 +1595,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（AIRAS の仕組み）",
-      "axiom_kind": "airas"
+      "axiom_kind": "airas",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "airas",
+        "axiom": "R63_axiom"
+      }
     },
     {
       "id": "R64",
@@ -1208,7 +1612,12 @@
       "main": false,
       "kind": "axiom",
       "verifier": "公理（artifact からの読み取り）",
-      "axiom_kind": "read"
+      "axiom_kind": "read",
+      "result": {
+        "status": "axiom",
+        "axiom_kind": "read",
+        "axiom": "R64_axiom"
+      }
     },
     {
       "id": "R65",
@@ -1222,6 +1631,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredCode": "C10.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -1236,6 +1650,11 @@
       "verifier": "Lean",
       "declared": {
         "declaredCode": "C10.value"
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": []
       }
     },
     {
@@ -1262,6 +1681,17 @@
         "variables": {
           "K": "C10.value"
         }
+      },
+      "result": {
+        "status": "verified",
+        "verdict": "真",
+        "axioms": [
+          "R01_axiom",
+          "R02_axiom",
+          "R62_axiom",
+          "R63_axiom",
+          "R64_axiom"
+        ]
       }
     },
     {
@@ -1284,7 +1714,12 @@
         "C09",
         "C10"
       ],
-      "comparison": true
+      "comparison": true,
+      "result": {
+        "status": "verified",
+        "verdict": "偽",
+        "axioms": []
+      }
     }
   ],
   "variables": {
@@ -1293,7 +1728,14 @@
       "meaning": "値を読む artifact。GitHub が記録した digest で指す",
       "verifier": "GitHub",
       "query": "artifact_digest",
-      "args": {}
+      "args": {},
+      "verified": {
+        "value": {
+          "digest": "sha256:7bbe2799ff23a6da4d9c0670a0fb279153c34db654f19284b14919fde2b21c04"
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
+      }
     },
     "verifiedCommit": {
       "type": "String",
@@ -1305,6 +1747,11 @@
         "keys": [
           "commit"
         ]
+      },
+      "verified": {
+        "value": "15143c6923531ca40efd737b392446a6e352f0f7",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "downloaded": {
@@ -1314,6 +1761,29 @@
       "query": "prepared_dataset",
       "args": {
         "name": "diabetes"
+      },
+      "verified": {
+        "value": {
+          "name": "diabetes",
+          "location": "https://www4.stat.ncsu.edu/~boos/var.select/diabetes.tab.txt",
+          "checksum": "4733febee697862c22139cdac87478a300ce0d101593deb07ed6c0f3328a99cd",
+          "sampleCount": 442,
+          "columns": [
+            "AGE",
+            "SEX",
+            "BMI",
+            "BP",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "Y"
+          ]
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "downloadedFileColumnChecksums": {
@@ -1323,6 +1793,23 @@
       "query": "file_column_checksums",
       "args": {
         "path": "outputs/data/diabetes.tab.txt"
+      },
+      "verified": {
+        "value": [
+          "1b964456c59319f86c54c92409d3c5561f02cf95820c9d0f5aaaed0df466f27d",
+          "eadb2a633f822e84c115728b9233dcd0f5b7304a04feff74553c2ab9eaa5faeb",
+          "1659c1b610b4deba923391cd998a6f243bb4062d132c9d2af638846a57116965",
+          "9b35cf5cb30b90f0abfa5921398959fbcce0ff437e6cfa470a0d9c8612e5d6ff",
+          "fe6bbddcab6645bd726d98378728c35e4e50509511207290e8233b1d1f19125c",
+          "0b2cd94ce168b1a6d980a4f01d365123524e49fc1e182e02db129b5314b97b34",
+          "6df65da727bcb9eed00b710527f4828595bbb89179f37e2c9b80ac6389568a0f",
+          "5138d8dff341d79cb2c7e73a1c76f38626ec71180814663c243a359e0dc113f2",
+          "07c5b216a6c40a1e3a1105a496e332731c5162faa7fd0d74af254c73cba711d2",
+          "bf89668d170fafc5f9d0bc11ec66d3990f9ffd0af38c073cf4ce3ac073bc988e",
+          "e14ef80568e99a36a978f401cd934518b3387b69519cb5062760ffa2cab37c5a"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "loadCall": {
@@ -1332,6 +1819,19 @@
       "query": "observed_call",
       "args": {
         "function": "numpy.loadtxt"
+      },
+      "verified": {
+        "value": {
+          "functionName": "numpy.loadtxt",
+          "arguments": [
+            [
+              "skiprows",
+              "1"
+            ]
+          ]
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "loadedFileChecksum": {
@@ -1346,6 +1846,11 @@
           "fname",
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "4733febee697862c22139cdac87478a300ce0d101593deb07ed6c0f3328a99cd",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "loadedShape": {
@@ -1360,6 +1865,14 @@
           0,
           "shape"
         ]
+      },
+      "verified": {
+        "value": [
+          442,
+          11
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "loadedColumnChecksums": {
@@ -1374,6 +1887,23 @@
           0,
           "columnSha256s"
         ]
+      },
+      "verified": {
+        "value": [
+          "1b964456c59319f86c54c92409d3c5561f02cf95820c9d0f5aaaed0df466f27d",
+          "eadb2a633f822e84c115728b9233dcd0f5b7304a04feff74553c2ab9eaa5faeb",
+          "1659c1b610b4deba923391cd998a6f243bb4062d132c9d2af638846a57116965",
+          "9b35cf5cb30b90f0abfa5921398959fbcce0ff437e6cfa470a0d9c8612e5d6ff",
+          "fe6bbddcab6645bd726d98378728c35e4e50509511207290e8233b1d1f19125c",
+          "0b2cd94ce168b1a6d980a4f01d365123524e49fc1e182e02db129b5314b97b34",
+          "6df65da727bcb9eed00b710527f4828595bbb89179f37e2c9b80ac6389568a0f",
+          "5138d8dff341d79cb2c7e73a1c76f38626ec71180814663c243a359e0dc113f2",
+          "07c5b216a6c40a1e3a1105a496e332731c5162faa7fd0d74af254c73cba711d2",
+          "bf89668d170fafc5f9d0bc11ec66d3990f9ffd0af38c073cf4ce3ac073bc988e",
+          "e14ef80568e99a36a978f401cd934518b3387b69519cb5062760ffa2cab37c5a"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedFeatureColumns": {
@@ -1388,6 +1918,22 @@
         "arrays": [
           "arrays[0]"
         ]
+      },
+      "verified": {
+        "value": [
+          "AGE",
+          "SEX",
+          "BMI",
+          "BP",
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedTargetColumn": {
@@ -1403,6 +1949,11 @@
           "arrays[1]"
         ],
         "single": true
+      },
+      "verified": {
+        "value": "Y",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitCall": {
@@ -1412,6 +1963,23 @@
       "query": "observed_call",
       "args": {
         "function": "sklearn.model_selection.train_test_split"
+      },
+      "verified": {
+        "value": {
+          "functionName": "sklearn.model_selection.train_test_split",
+          "arguments": [
+            [
+              "test_size",
+              "0.2"
+            ],
+            [
+              "random_state",
+              "0"
+            ]
+          ]
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitInputColumnChecksums": {
@@ -1433,6 +2001,23 @@
             "columnSha256s"
           ]
         ]
+      },
+      "verified": {
+        "value": [
+          "1b964456c59319f86c54c92409d3c5561f02cf95820c9d0f5aaaed0df466f27d",
+          "eadb2a633f822e84c115728b9233dcd0f5b7304a04feff74553c2ab9eaa5faeb",
+          "1659c1b610b4deba923391cd998a6f243bb4062d132c9d2af638846a57116965",
+          "9b35cf5cb30b90f0abfa5921398959fbcce0ff437e6cfa470a0d9c8612e5d6ff",
+          "fe6bbddcab6645bd726d98378728c35e4e50509511207290e8233b1d1f19125c",
+          "0b2cd94ce168b1a6d980a4f01d365123524e49fc1e182e02db129b5314b97b34",
+          "6df65da727bcb9eed00b710527f4828595bbb89179f37e2c9b80ac6389568a0f",
+          "5138d8dff341d79cb2c7e73a1c76f38626ec71180814663c243a359e0dc113f2",
+          "07c5b216a6c40a1e3a1105a496e332731c5162faa7fd0d74af254c73cba711d2",
+          "bf89668d170fafc5f9d0bc11ec66d3990f9ffd0af38c073cf4ce3ac073bc988e",
+          "e14ef80568e99a36a978f401cd934518b3387b69519cb5062760ffa2cab37c5a"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitInputSampleCount": {
@@ -1448,6 +2033,11 @@
           "shape",
           0
         ]
+      },
+      "verified": {
+        "value": 442,
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedTrainIndex": {
@@ -1466,6 +2056,365 @@
           0,
           2
         ]
+      },
+      "verified": {
+        "value": [
+          74,
+          26,
+          45,
+          389,
+          154,
+          4,
+          386,
+          225,
+          327,
+          264,
+          8,
+          190,
+          5,
+          371,
+          200,
+          313,
+          7,
+          325,
+          366,
+          22,
+          68,
+          437,
+          20,
+          353,
+          281,
+          14,
+          300,
+          240,
+          175,
+          405,
+          153,
+          75,
+          64,
+          55,
+          135,
+          329,
+          81,
+          316,
+          369,
+          328,
+          414,
+          421,
+          361,
+          415,
+          232,
+          224,
+          252,
+          254,
+          418,
+          106,
+          278,
+          63,
+          336,
+          378,
+          387,
+          430,
+          89,
+          93,
+          245,
+          272,
+          241,
+          92,
+          18,
+          145,
+          150,
+          322,
+          393,
+          297,
+          231,
+          66,
+          380,
+          412,
+          140,
+          101,
+          345,
+          247,
+          363,
+          17,
+          146,
+          315,
+          220,
+          30,
+          114,
+          235,
+          103,
+          219,
+          274,
+          176,
+          191,
+          116,
+          168,
+          367,
+          120,
+          218,
+          112,
+          303,
+          136,
+          308,
+          221,
+          126,
+          196,
+          332,
+          424,
+          133,
+          33,
+          419,
+          162,
+          34,
+          44,
+          97,
+          85,
+          61,
+          167,
+          199,
+          173,
+          229,
+          236,
+          433,
+          376,
+          250,
+          108,
+          407,
+          46,
+          357,
+          372,
+          263,
+          73,
+          137,
+          422,
+          246,
+          253,
+          29,
+          181,
+          374,
+          301,
+          51,
+          365,
+          391,
+          217,
+          432,
+          27,
+          2,
+          259,
+          156,
+          255,
+          417,
+          346,
+          138,
+          212,
+          104,
+          310,
+          306,
+          311,
+          215,
+          348,
+          189,
+          214,
+          35,
+          230,
+          204,
+          234,
+          293,
+          239,
+          210,
+          67,
+          24,
+          295,
+          216,
+          223,
+          129,
+          111,
+          166,
+          349,
+          40,
+          317,
+          79,
+          431,
+          350,
+          13,
+          364,
+          436,
+          228,
+          161,
+          83,
+          439,
+          416,
+          110,
+          149,
+          152,
+          16,
+          299,
+          109,
+          312,
+          139,
+          237,
+          260,
+          318,
+          355,
+          248,
+          342,
+          19,
+          269,
+          226,
+          340,
+          3,
+          309,
+          125,
+          280,
+          286,
+          77,
+          184,
+          354,
+          420,
+          275,
+          294,
+          384,
+          182,
+          395,
+          80,
+          307,
+          258,
+          11,
+          331,
+          86,
+          266,
+          36,
+          423,
+          58,
+          41,
+          270,
+          50,
+          209,
+          352,
+          351,
+          368,
+          123,
+          222,
+          62,
+          379,
+          130,
+          187,
+          23,
+          43,
+          0,
+          201,
+          377,
+          98,
+          304,
+          429,
+          178,
+          256,
+          94,
+          409,
+          95,
+          390,
+          169,
+          69,
+          305,
+          48,
+          341,
+          207,
+          279,
+          227,
+          148,
+          143,
+          334,
+          180,
+          356,
+          131,
+          425,
+          440,
+          262,
+          324,
+          203,
+          84,
+          121,
+          383,
+          406,
+          91,
+          82,
+          267,
+          119,
+          358,
+          291,
+          57,
+          321,
+          257,
+          394,
+          42,
+          105,
+          408,
+          273,
+          392,
+          38,
+          53,
+          385,
+          128,
+          290,
+          28,
+          183,
+          370,
+          163,
+          151,
+          244,
+          202,
+          31,
+          32,
+          127,
+          185,
+          413,
+          288,
+          398,
+          402,
+          147,
+          285,
+          410,
+          177,
+          99,
+          338,
+          335,
+          197,
+          243,
+          115,
+          404,
+          265,
+          72,
+          333,
+          25,
+          165,
+          337,
+          426,
+          174,
+          428,
+          39,
+          193,
+          314,
+          396,
+          88,
+          70,
+          87,
+          292,
+          242,
+          277,
+          211,
+          9,
+          359,
+          195,
+          251,
+          323,
+          192,
+          117,
+          47,
+          172
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedTestIndex": {
@@ -1484,6 +2433,101 @@
           1,
           3
         ]
+      },
+      "verified": {
+        "value": [
+          362,
+          249,
+          271,
+          435,
+          400,
+          403,
+          12,
+          399,
+          198,
+          205,
+          78,
+          144,
+          298,
+          171,
+          268,
+          21,
+          194,
+          1,
+          10,
+          208,
+          76,
+          37,
+          388,
+          411,
+          289,
+          100,
+          261,
+          401,
+          319,
+          206,
+          375,
+          283,
+          373,
+          344,
+          287,
+          360,
+          179,
+          238,
+          434,
+          302,
+          158,
+          118,
+          339,
+          397,
+          330,
+          296,
+          164,
+          54,
+          157,
+          71,
+          284,
+          6,
+          343,
+          326,
+          159,
+          15,
+          320,
+          60,
+          282,
+          142,
+          56,
+          124,
+          107,
+          132,
+          382,
+          102,
+          160,
+          141,
+          186,
+          441,
+          90,
+          59,
+          347,
+          233,
+          427,
+          65,
+          438,
+          155,
+          122,
+          276,
+          188,
+          96,
+          170,
+          113,
+          381,
+          213,
+          134,
+          49,
+          52
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitSeed": {
@@ -1494,6 +2538,11 @@
       "args": {
         "function": "sklearn.model_selection.train_test_split",
         "setting": "random_state"
+      },
+      "verified": {
+        "value": "0",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitTrainChecksums": {
@@ -1515,6 +2564,14 @@
             "sha256"
           ]
         ]
+      },
+      "verified": {
+        "value": [
+          "70323a8098e3c578d0edefb350edc8e507a49b6d529100ce7cf4a16f26bee61f",
+          "2b8a2fe43d954c656ea8e2cb0b7e678e8f7afa3f73f15ec046c37dce44522841"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitTestFeatureChecksum": {
@@ -1529,6 +2586,11 @@
           1,
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "cfbf23f2c0936412306a944517de106054fe6fa3c92ed062c5e730829d943f11",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "splitTestTargetChecksum": {
@@ -1543,6 +2605,11 @@
           3,
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "5a6dab3d1946238cd5d730e475fb346baff5f25049cdd87b6912936f6c38c078",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "fitCall": {
@@ -1552,6 +2619,14 @@
       "query": "observed_call",
       "args": {
         "function": "sklearn.linear_model.LinearRegression.fit"
+      },
+      "verified": {
+        "value": {
+          "functionName": "sklearn.linear_model.LinearRegression.fit",
+          "arguments": []
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "fitModel": {
@@ -1561,6 +2636,35 @@
       "query": "observed_model",
       "args": {
         "function": "sklearn.linear_model.LinearRegression.fit"
+      },
+      "verified": {
+        "value": {
+          "name": "sklearn.linear_model.LinearRegression",
+          "settings": [
+            [
+              "copy_X",
+              "True"
+            ],
+            [
+              "fit_intercept",
+              "True"
+            ],
+            [
+              "n_jobs",
+              "None"
+            ],
+            [
+              "positive",
+              "False"
+            ],
+            [
+              "tol",
+              "1e-06"
+            ]
+          ]
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "fitInputChecksums": {
@@ -1582,6 +2686,14 @@
             "sha256"
           ]
         ]
+      },
+      "verified": {
+        "value": [
+          "70323a8098e3c578d0edefb350edc8e507a49b6d529100ce7cf4a16f26bee61f",
+          "2b8a2fe43d954c656ea8e2cb0b7e678e8f7afa3f73f15ec046c37dce44522841"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "fitInputIndex": {
@@ -1600,6 +2712,365 @@
           "X",
           "y"
         ]
+      },
+      "verified": {
+        "value": [
+          74,
+          26,
+          45,
+          389,
+          154,
+          4,
+          386,
+          225,
+          327,
+          264,
+          8,
+          190,
+          5,
+          371,
+          200,
+          313,
+          7,
+          325,
+          366,
+          22,
+          68,
+          437,
+          20,
+          353,
+          281,
+          14,
+          300,
+          240,
+          175,
+          405,
+          153,
+          75,
+          64,
+          55,
+          135,
+          329,
+          81,
+          316,
+          369,
+          328,
+          414,
+          421,
+          361,
+          415,
+          232,
+          224,
+          252,
+          254,
+          418,
+          106,
+          278,
+          63,
+          336,
+          378,
+          387,
+          430,
+          89,
+          93,
+          245,
+          272,
+          241,
+          92,
+          18,
+          145,
+          150,
+          322,
+          393,
+          297,
+          231,
+          66,
+          380,
+          412,
+          140,
+          101,
+          345,
+          247,
+          363,
+          17,
+          146,
+          315,
+          220,
+          30,
+          114,
+          235,
+          103,
+          219,
+          274,
+          176,
+          191,
+          116,
+          168,
+          367,
+          120,
+          218,
+          112,
+          303,
+          136,
+          308,
+          221,
+          126,
+          196,
+          332,
+          424,
+          133,
+          33,
+          419,
+          162,
+          34,
+          44,
+          97,
+          85,
+          61,
+          167,
+          199,
+          173,
+          229,
+          236,
+          433,
+          376,
+          250,
+          108,
+          407,
+          46,
+          357,
+          372,
+          263,
+          73,
+          137,
+          422,
+          246,
+          253,
+          29,
+          181,
+          374,
+          301,
+          51,
+          365,
+          391,
+          217,
+          432,
+          27,
+          2,
+          259,
+          156,
+          255,
+          417,
+          346,
+          138,
+          212,
+          104,
+          310,
+          306,
+          311,
+          215,
+          348,
+          189,
+          214,
+          35,
+          230,
+          204,
+          234,
+          293,
+          239,
+          210,
+          67,
+          24,
+          295,
+          216,
+          223,
+          129,
+          111,
+          166,
+          349,
+          40,
+          317,
+          79,
+          431,
+          350,
+          13,
+          364,
+          436,
+          228,
+          161,
+          83,
+          439,
+          416,
+          110,
+          149,
+          152,
+          16,
+          299,
+          109,
+          312,
+          139,
+          237,
+          260,
+          318,
+          355,
+          248,
+          342,
+          19,
+          269,
+          226,
+          340,
+          3,
+          309,
+          125,
+          280,
+          286,
+          77,
+          184,
+          354,
+          420,
+          275,
+          294,
+          384,
+          182,
+          395,
+          80,
+          307,
+          258,
+          11,
+          331,
+          86,
+          266,
+          36,
+          423,
+          58,
+          41,
+          270,
+          50,
+          209,
+          352,
+          351,
+          368,
+          123,
+          222,
+          62,
+          379,
+          130,
+          187,
+          23,
+          43,
+          0,
+          201,
+          377,
+          98,
+          304,
+          429,
+          178,
+          256,
+          94,
+          409,
+          95,
+          390,
+          169,
+          69,
+          305,
+          48,
+          341,
+          207,
+          279,
+          227,
+          148,
+          143,
+          334,
+          180,
+          356,
+          131,
+          425,
+          440,
+          262,
+          324,
+          203,
+          84,
+          121,
+          383,
+          406,
+          91,
+          82,
+          267,
+          119,
+          358,
+          291,
+          57,
+          321,
+          257,
+          394,
+          42,
+          105,
+          408,
+          273,
+          392,
+          38,
+          53,
+          385,
+          128,
+          290,
+          28,
+          183,
+          370,
+          163,
+          151,
+          244,
+          202,
+          31,
+          32,
+          127,
+          185,
+          413,
+          288,
+          398,
+          402,
+          147,
+          285,
+          410,
+          177,
+          99,
+          338,
+          335,
+          197,
+          243,
+          115,
+          404,
+          265,
+          72,
+          333,
+          25,
+          165,
+          337,
+          426,
+          174,
+          428,
+          39,
+          193,
+          314,
+          396,
+          88,
+          70,
+          87,
+          292,
+          242,
+          277,
+          211,
+          9,
+          359,
+          195,
+          251,
+          323,
+          192,
+          117,
+          47,
+          172
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "fittedModelChecksum": {
@@ -1612,6 +3083,11 @@
         "keys": [
           "modelStateAfter"
         ]
+      },
+      "verified": {
+        "value": "402148cd5a19d5e63e9955a44bf7d940d2056062c8ac9e37f10469626dc9fd99",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "predictCall": {
@@ -1621,6 +3097,14 @@
       "query": "observed_call",
       "args": {
         "function": "sklearn.linear_model.LinearRegression.predict"
+      },
+      "verified": {
+        "value": {
+          "functionName": "sklearn.linear_model.LinearRegression.predict",
+          "arguments": []
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "predictModelChecksum": {
@@ -1633,6 +3117,11 @@
         "keys": [
           "modelStateBefore"
         ]
+      },
+      "verified": {
+        "value": "402148cd5a19d5e63e9955a44bf7d940d2056062c8ac9e37f10469626dc9fd99",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "predictInputChecksum": {
@@ -1647,6 +3136,11 @@
           "X",
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "cfbf23f2c0936412306a944517de106054fe6fa3c92ed062c5e730829d943f11",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "predictInputColumnChecksums": {
@@ -1661,6 +3155,22 @@
           "X",
           "columnSha256s"
         ]
+      },
+      "verified": {
+        "value": [
+          "65e855187582040b729e18b98a8bb5e183c47da247ea87f35d4317ea35d8052a",
+          "97afee3bb45f7ad98b5e70166e2a0c9e373e796951148b59b48165c08867fdec",
+          "92c9f91eee3c56c33d2606918e4d217b2a7e5dc65e0943086c539f15bc2f6279",
+          "98831f84c7ca80ff49344914f39e45f36c11825495d94f80da5f46336671b458",
+          "f4e7d87dc95dc77790a3f1122b1f35a08d9d30516764b1e82dba4aa8b4aca104",
+          "87f7a56fd3343abc362d352363f937d0e5c03ab381f279da250e54563d6c31fe",
+          "8ab2423b4234b6d0cefcf5c726cc7c5d1e474edc3371d0adf86a0f1947bdf568",
+          "6d27682e17170426d2df4b0e01b48fb8c050b382a0e7bb1e7912dfbdf9fb33d4",
+          "6ff791228055444127473fbdecbb8181a7ce2f8cb6f558f525c0abea89ff3065",
+          "5b089fb1619062f8d3c84c25ea04c8216a706c2c6b4dbc8fe4ef76024ed9c296"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "predictOutputChecksum": {
@@ -1675,6 +3185,11 @@
           0,
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "4d5072bbb6afd343b97dfa8c431d0a669858bf0869e1d72e108c0ab266ec1258",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "metricCall": {
@@ -1684,6 +3199,14 @@
       "query": "observed_call",
       "args": {
         "function": "sklearn.metrics.mean_squared_error"
+      },
+      "verified": {
+        "value": {
+          "functionName": "sklearn.metrics.mean_squared_error",
+          "arguments": []
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "metricPredictionChecksum": {
@@ -1698,6 +3221,11 @@
           "y_pred",
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "4d5072bbb6afd343b97dfa8c431d0a669858bf0869e1d72e108c0ab266ec1258",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "metricTargetChecksum": {
@@ -1712,6 +3240,11 @@
           "y_true",
           "sha256"
         ]
+      },
+      "verified": {
+        "value": "5a6dab3d1946238cd5d730e475fb346baff5f25049cdd87b6912936f6c38c078",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "metricTargetSampleCount": {
@@ -1727,6 +3260,11 @@
           "shape",
           0
         ]
+      },
+      "verified": {
+        "value": 89,
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "metricPredictionSampleCount": {
@@ -1742,6 +3280,11 @@
           "shape",
           0
         ]
+      },
+      "verified": {
+        "value": 89,
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "verifiedTestMse": {
@@ -1755,6 +3298,11 @@
           "returned",
           "value"
         ]
+      },
+      "verified": {
+        "value": "3424.2593342986956",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "outputTestMse": {
@@ -1764,6 +3312,11 @@
       "query": "experiment_output",
       "args": {
         "key": "testMse"
+      },
+      "verified": {
+        "value": "8560648335746739/2500000000000",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedEnvironment": {
@@ -1773,6 +3326,22 @@
       "query": "artifact_json",
       "args": {
         "path": "environment.json"
+      },
+      "verified": {
+        "value": {
+          "osName": "Ubuntu",
+          "osVersion": "24.04",
+          "kernelRelease": "7.0.0-1018-aws",
+          "cpuModel": "Intel(R) Xeon(R) 6975P-C",
+          "cpuArchitecture": "x86_64",
+          "physicalCoreCount": 2,
+          "logicalCpuCount": 4,
+          "memoryGibibytes": 16,
+          "gpuNames": [],
+          "nodeCount": 1
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "configuredParallelism": {
@@ -1785,6 +3354,15 @@
         "keys": [
           "configured"
         ]
+      },
+      "verified": {
+        "value": {
+          "threadCount": 1,
+          "processCount": 1,
+          "gpuCount": 0
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "sampledUsage": {
@@ -1797,6 +3375,16 @@
         "keys": [
           "sampled"
         ]
+      },
+      "verified": {
+        "value": {
+          "peakMemoryMebibytes": 141,
+          "peakThreadCount": 1,
+          "peakProcessCount": 1,
+          "peakGpuProcessCount": 0
+        },
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "finalMaxMemoryMebibytes": {
@@ -1810,6 +3398,11 @@
           "final",
           "maxMemoryMebibytes"
         ]
+      },
+      "verified": {
+        "value": 142,
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedLanguage": {
@@ -1822,6 +3415,11 @@
         "keys": [
           "language"
         ]
+      },
+      "verified": {
+        "value": "CPython 3.13.3",
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedDependencies": {
@@ -1834,6 +3432,36 @@
         "keys": [
           "dependencies"
         ]
+      },
+      "verified": {
+        "value": [
+          [
+            "cloudpickle",
+            "3.1.3"
+          ],
+          [
+            "joblib",
+            "1.6.0"
+          ],
+          [
+            "numpy",
+            "2.3.4"
+          ],
+          [
+            "scikit-learn",
+            "1.7.2"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "threadpoolctl",
+            "3.8.0"
+          ]
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedSetupCommand": {
@@ -1846,6 +3474,17 @@
         "keys": [
           "setupCommand"
         ]
+      },
+      "verified": {
+        "value": [
+          "uv",
+          "sync",
+          "--frozen",
+          "--python",
+          "3.13.3"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedCommand": {
@@ -1858,6 +3497,14 @@
         "keys": [
           "command"
         ]
+      },
+      "verified": {
+        "value": [
+          ".venv/bin/python",
+          "src/run_experiment.py"
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     },
     "observedEnvironmentVariables": {
@@ -1870,6 +3517,28 @@
         "keys": [
           "environmentVariables"
         ]
+      },
+      "verified": {
+        "value": [
+          [
+            "CUDA_VISIBLE_DEVICES",
+            ""
+          ],
+          [
+            "MKL_NUM_THREADS",
+            "1"
+          ],
+          [
+            "OMP_NUM_THREADS",
+            "1"
+          ],
+          [
+            "OPENBLAS_NUM_THREADS",
+            "1"
+          ]
+        ],
+        "mode": "full",
+        "verify_run": "45880892944"
       }
     }
   },
